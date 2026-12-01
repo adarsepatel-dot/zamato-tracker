@@ -67,3 +67,981 @@
             <!-- Touch Keypad for Mobile -->
             <div class="grid grid-cols-3 gap-2 mt-4 sm:hidden">
                 <button type="button" data-pin-key="1" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">1</button>
+                <button type="button" data-pin-key="2" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">2</button>
+                <button type="button" data-pin-key="3" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">3</button>
+                <button type="button" data-pin-key="4" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">4</button>
+                <button type="button" data-pin-key="5" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">5</button>
+                <button type="button" data-pin-key="6" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">6</button>
+                <button type="button" data-pin-key="7" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">7</button>
+                <button type="button" data-pin-key="8" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">8</button>
+                <button type="button" data-pin-key="9" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">9</button>
+                <button type="button" id="pinClearBtn" class="py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-bold text-xs text-gray-600 dark:text-gray-300">Clear</button>
+                <button type="button" data-pin-key="0" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">0</button>
+                <button type="button" id="pinBackBtn" class="py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-bold text-xs text-gray-600 dark:text-gray-300">⌫</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================== -->
+    <!-- 2. CLEAN SIDE PROFILE DRAWER (Only Details & Password) -->
+    <!-- ====================================================== -->
+    <div id="profileDrawerBackdrop" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs hidden transition-opacity"></div>
+    <aside id="profileDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-white dark:bg-gray-900 shadow-2xl border-l border-gray-200 dark:border-gray-800 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-5 py-4 bg-zomato text-white flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3">
+                <div id="drawerAvatar" class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-extrabold text-base">AK</div>
+                <div>
+                    <h2 class="font-extrabold text-base leading-tight">Profile</h2>
+                    <p id="drawerSubtitle" class="text-xs text-white/85">Zomato Rider • Noida</p>
+                </div>
+            </div>
+            <button id="closeProfileBtn" type="button" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition" aria-label="Close">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Body: ONLY Rider Profile Details & Change Password -->
+        <div class="p-5 overflow-y-auto flex-1 space-y-6">
+            <!-- Section A: Rider Profile Details -->
+            <form id="profileForm" class="space-y-3" autocomplete="off">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Rider Profile Details</h3>
+                <div>
+                    <label for="profName" class="block text-xs font-bold mb-1">Full Name</label>
+                    <input type="text" id="profName" data-prof-order="1" required maxlength="35" placeholder="Adesh Kumar"
+                        class="enter-nav-profile w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
+                </div>
+                <div>
+                    <label for="profRole" class="block text-xs font-bold mb-1">Platform / Role</label>
+                    <input type="text" id="profRole" data-prof-order="2" maxlength="40" placeholder="Zomato Rider"
+                        class="enter-nav-profile w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-semibold focus:outline-none focus:border-zomato">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="profId" class="block text-xs font-bold mb-1">Rider ID</label>
+                        <input type="text" id="profId" data-prof-order="3" maxlength="20" placeholder="Optional"
+                            class="enter-nav-profile w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-xs font-semibold focus:outline-none focus:border-zomato">
+                    </div>
+                    <div>
+                        <label for="profCity" class="block text-xs font-bold mb-1">City</label>
+                        <input type="text" id="profCity" data-prof-order="4" data-prof-submit="true" maxlength="25" placeholder="Noida"
+                            class="enter-nav-profile w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-xs font-semibold focus:outline-none focus:border-zomato">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-sm transition">
+                    Save Profile
+                </button>
+            </form>
+
+            <hr class="border-gray-200 dark:border-gray-800">
+
+            <!-- Section B: Change Password -->
+            <form id="changePasswordForm" class="space-y-3" autocomplete="off">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">Change Password</h3>
+                <div>
+                    <label for="currentPwdInput" class="block text-xs font-bold mb-1">Old Password</label>
+                    <input type="password" id="currentPwdInput" data-pwd-order="1" required placeholder="Purana password"
+                        class="enter-nav-pwd w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label for="newPwdInput" class="block text-xs font-bold mb-1">New Password</label>
+                        <input type="password" id="newPwdInput" data-pwd-order="2" required minlength="4" placeholder="Naya password"
+                            class="enter-nav-pwd w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
+                    </div>
+                    <div>
+                        <label for="confirmPwdInput" class="block text-xs font-bold mb-1">Confirm Password</label>
+                        <input type="password" id="confirmPwdInput" data-pwd-order="3" data-pwd-submit="true" required minlength="4" placeholder="Dobara daalein"
+                            class="enter-nav-pwd w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-gray-900 dark:bg-gray-700 hover:bg-black dark:hover:bg-gray-600 active:scale-95 text-white font-extrabold text-sm rounded-xl transition">
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- ====================================================== -->
+    <!-- 3. TOP HEADER & NAVIGATION                             -->
+    <!-- ====================================================== -->
+    <header class="bg-zomato text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Welcome Title -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-sm shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 id="headerWelcomeTitle" class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Welcome to Adesh Kumar</h1>
+                    <p id="headerSubInfo" class="text-[11px] text-white/85 font-medium">Zomato Rider • Noida</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Month/Year Picker, Night Mode, Lock, Profile -->
+            <div class="flex items-center gap-2">
+                <!-- Month/Year Selector (supports past months) -->
+                <div class="flex items-center bg-black/20 rounded-xl px-1.5 py-1">
+                    <button id="prevMonthBtn" type="button" class="p-1 hover:bg-white/15 rounded-lg transition" aria-label="Previous Month">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <input type="month" id="monthPickerInput" class="bg-transparent text-white text-xs font-extrabold px-1.5 py-0.5 focus:outline-none cursor-pointer">
+                    <button id="nextMonthBtn" type="button" class="p-1 hover:bg-white/15 rounded-lg transition" aria-label="Next Month">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+                <!-- Night Mode Toggle -->
+                <button id="themeToggleBtn" type="button" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition" aria-label="Theme">
+                    <svg id="themeMoonIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    <svg id="themeSunIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+
+                <!-- Lock Button -->
+                <button id="lockAppBtn" type="button" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition" aria-label="Lock">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                </button>
+
+                <!-- Profile Button -->
+                <button id="openProfileBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white text-zomato font-extrabold text-xs shadow-xs hover:bg-gray-100 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <span>Profile</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Top 4-Tab Navigation -->
+        <div class="hidden md:block bg-zomato-dark/50 border-t border-white/10">
+            <div class="max-w-6xl mx-auto px-4 flex gap-2 py-1.5">
+                <button type="button" data-tab="entry" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-zomato">Daily Entry</button>
+                <button type="button" data-tab="targets" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold transition text-white/90 hover:bg-white/15">Daily Target</button>
+                <button type="button" data-tab="cod" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold transition text-white/90 hover:bg-white/15">COD Khata</button>
+                <button type="button" data-tab="report" class="tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold transition text-white/90 hover:bg-white/15">Report</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ====================================================== -->
+    <!-- 4. MAIN CONTENT AREA                                   -->
+    <!-- ====================================================== -->
+    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+
+        <!-- TAB 1: DAILY ENTRY + MONTHLY SUMMARY & ENTRIES -->
+        <section id="tab-entry" class="tab-panel space-y-5">
+            <!-- Summary Cards Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400">Monthly Target vs Achieved</p>
+                    <p class="text-lg sm:text-xl font-extrabold mt-1 text-gray-900 dark:text-white">
+                        <span id="sumAchieved">₹0</span> <span class="text-xs font-semibold text-gray-400">/ <span id="sumTarget">₹0</span></span>
+                    </p>
+                    <div class="w-full h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full mt-2 overflow-hidden">
+                        <div id="sumProgressBar" class="h-full bg-zomato rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400">Remaining Target</p>
+                    <p id="sumRemaining" class="text-lg sm:text-xl font-extrabold mt-1 text-zomato">₹0</p>
+                    <p id="sumDaysInfo" class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">0 din entry hui</p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400">Net Bachat (Petrol + Food Kat Ke)</p>
+                    <p id="sumNetBachat" class="text-lg sm:text-xl font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">₹0</p>
+                    <p id="sumTotalExpense" class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Kharcha: ₹0</p>
+                </div>
+
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400">Baki COD (Haath Me)</p>
+                    <p id="sumBakiCod" class="text-lg sm:text-xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">₹0</p>
+                    <p id="sumTodayTargetHint" class="text-[11px] text-gray-500 dark:text-gray-400 mt-1">Selected Day Target: ₹0</p>
+                </div>
+            </div>
+
+            <!-- 2-Column Layout on Laptop: Left Entry Form, Right Entries List -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Left: Daily Entry Form -->
+                <div class="lg:col-span-5 bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-base font-extrabold">Daily Entry</h2>
+                        <span id="entryDayTargetBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zomato-light dark:bg-zomato/20 text-zomato">Target: ₹0</span>
+                    </div>
+
+                    <form id="dailyEntryForm" class="space-y-3.5" autocomplete="off">
+                        <!-- Date Picker (supports past dates) -->
+                        <div>
+                            <label for="entryDate" class="block text-xs font-bold mb-1">Date (Pichli date bhi chun sakte hain)</label>
+                            <input type="date" id="entryDate" data-enter-order="1" required
+                                class="enter-nav-entry w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
+                        </div>
+
+                        <!-- Off Day Toggle -->
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 cursor-pointer">
+                            <span class="text-xs font-bold">Aaj Chutti Thi (Off Day)</span>
+                            <input type="checkbox" id="isOffDayToggle" class="w-4 h-4 accent-zomato rounded">
+                        </label>
+
+                        <div id="workingInputsWrap" class="space-y-3.5">
+                            <!-- Zomato Earning -->
+                            <div>
+                                <label for="zomatoEarning" class="block text-xs font-bold mb-1">Zomato Earning (₹)</label>
+                                <input type="number" id="zomatoEarning" data-enter-order="2" inputmode="numeric" min="0" placeholder="0"
+                                    class="enter-nav-entry w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-base font-extrabold focus:outline-none focus:border-zomato">
+                            </div>
+
+                            <!-- Petrol Expense + Quick Buttons -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="petrolExpense" class="text-xs font-bold">Petrol Expense (₹)</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" data-add-target="petrolExpense" data-add-val="100" class="quick-add-btn px-2 py-0.5 text-[11px] font-bold rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">+100</button>
+                                        <button type="button" data-add-target="petrolExpense" data-add-val="200" class="quick-add-btn px-2 py-0.5 text-[11px] font-bold rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">+200</button>
+                                        <button type="button" data-add-target="petrolExpense" data-add-val="300" class="quick-add-btn px-2 py-0.5 text-[11px] font-bold rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">+300</button>
+                                    </div>
+                                </div>
+                                <input type="number" id="petrolExpense" data-enter-order="3" inputmode="numeric" min="0" placeholder="0"
+                                    class="enter-nav-entry w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
+                            </div>
+
+                            <!-- Khana / Other Expense + Quick Buttons -->
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="foodExpense" class="text-xs font-bold">Khana / Other Expense (₹)</label>
+                                    <div class="flex gap-1">
+                                        <button type="button" data-add-target="foodExpense" data-add-val="50" class="quick-add-btn px-2 py-0.5 text-[11px] font-bold rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">+50</button>
+                                        <button type="button" data-add-target="foodExpense" data-add-val="100" class="quick-add-btn px-2 py-0.5 text-[11px] font-bold rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">+100</button>
+                                        <button type="button" data-add-target="foodExpense" data-add-val="150" class="quick-add-btn px-2 py-0.5 text-[11px] font-bold rounded-md bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700">+150</button>
+                                    </div>
+                                </div>
+                                <input type="number" id="foodExpense" data-enter-order="4" inputmode="numeric" min="0" placeholder="0"
+                                    class="enter-nav-entry w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
+                            </div>
+                        </div>
+
+                        <!-- Short Note -->
+                        <div>
+                            <label for="entryNote" class="block text-xs font-bold mb-1">Short Note</label>
+                            <input type="text" id="entryNote" data-enter-order="5" data-enter-submit="true" maxlength="60" placeholder="Optional note"
+                                class="enter-nav-entry w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium focus:outline-none focus:border-zomato">
+                        </div>
+
+                        <button type="submit" class="w-full py-3 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-sm transition">
+                            Save Entry
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right: Month's Entries List -->
+                <div class="lg:col-span-7 bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 id="entriesListHeading" class="text-base font-extrabold">Is Mahine ki Entries</h2>
+                        <span id="entriesCountBadge" class="text-xs font-bold text-gray-500 dark:text-gray-400">0 Entries</span>
+                    </div>
+
+                    <div id="entriesListContainer" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+                        <!-- Entries rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DAILY TARGET (Day 1 to 31) -->
+        <section id="tab-targets" class="tab-panel hidden space-y-5">
+            <div class="bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-200 dark:border-gray-800 shadow-xs flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-base font-extrabold">Har Din Ka Target Set Karein</h2>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Total Monthly Target: <span id="targetTabTotalDisplay" class="font-extrabold text-zomato text-sm">₹0</span></p>
+                </div>
+
+                <!-- Quick Fill Helper -->
+                <div class="flex flex-wrap items-end gap-2.5">
+                    <div>
+                        <label for="quickMonThu" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Mon–Thu (₹)</label>
+                        <input type="number" id="quickMonThu" data-quick-order="1" inputmode="numeric" min="0" value="1000"
+                            class="enter-nav-quick w-28 px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
+                    </div>
+                    <div>
+                        <label for="quickFriSun" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Fri–Sun (₹)</label>
+                        <input type="number" id="quickFriSun" data-quick-order="2" data-quick-submit="true" inputmode="numeric" min="0" value="1400"
+                            class="enter-nav-quick w-28 px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
+                    </div>
+                    <button id="applyQuickTargetsBtn" type="button" class="py-2 px-4 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-xs rounded-xl transition">
+                        Quick Fill
+                    </button>
+                </div>
+            </div>
+
+            <div id="dailyTargetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Day 1 to 31 inputs rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- TAB 3: COD KHATA -->
+        <section id="tab-cod" class="tab-panel hidden space-y-5">
+            <!-- COD Summary Cards -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400">Total COD Aaya</p>
+                    <p id="codTotalAaya" class="text-lg font-extrabold mt-1 text-gray-900 dark:text-white">₹0</p>
+                </div>
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400">Total COD Bhara</p>
+                    <p id="codTotalBhara" class="text-lg font-extrabold mt-1 text-emerald-600 dark:text-emerald-400">₹0</p>
+                </div>
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <p class="text-[11px] font-bold text-gray-500 dark:text-gray-400">Baki COD Balance</p>
+                    <p id="codTotalBaki" class="text-lg font-extrabold mt-1 text-amber-600 dark:text-amber-400">₹0</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- COD Entry Form -->
+                <div class="lg:col-span-5 bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <h2 class="text-base font-extrabold mb-4">COD Entry</h2>
+                    <form id="codKhataForm" class="space-y-3.5" autocomplete="off">
+                        <div>
+                            <label for="codFormDate" class="block text-xs font-bold mb-1">Date</label>
+                            <input type="date" id="codFormDate" data-cod-order="1" required
+                                class="enter-nav-cod w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
+                        </div>
+                        <div>
+                            <label for="codFormAaya" class="block text-xs font-bold mb-1">COD Cash Collected / Aaya (₹)</label>
+                            <input type="number" id="codFormAaya" data-cod-order="2" inputmode="numeric" min="0" placeholder="0"
+                                class="enter-nav-cod w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
+                        </div>
+                        <div>
+                            <label for="codFormBhara" class="block text-xs font-bold mb-1">COD Deposited / Bhara (₹)</label>
+                            <input type="number" id="codFormBhara" data-cod-order="3" inputmode="numeric" min="0" placeholder="0"
+                                class="enter-nav-cod w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
+                        </div>
+                        <div>
+                            <label for="codFormNote" class="block text-xs font-bold mb-1">Note</label>
+                            <input type="text" id="codFormNote" data-cod-order="4" data-cod-submit="true" maxlength="50" placeholder="Optional note"
+                                class="enter-nav-cod w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium focus:outline-none focus:border-zomato">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-sm transition">
+                            Save COD Entry
+                        </button>
+                    </form>
+                </div>
+
+                <!-- COD History List -->
+                <div class="lg:col-span-7 bg-white dark:bg-gray-900 rounded-2xl p-5 border border-gray-200 dark:border-gray-800 shadow-xs">
+                    <h2 class="text-base font-extrabold mb-3">COD Hisab List</h2>
+                    <div id="codListContainer" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
+                        <!-- COD records rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: REPORT -->
+        <section id="tab-report" class="tab-panel hidden">
+            <div class="max-w-xl mx-auto bg-white dark:bg-gray-900 rounded-2xl p-5 sm:p-6 border border-gray-200 dark:border-gray-800 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 id="reportHeading" class="text-base font-extrabold">Monthly Report</h2>
+                    <button id="copyWhatsappReportBtn" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-xs rounded-xl shadow-xs transition">
+                        Copy WhatsApp Report
+                    </button>
+                </div>
+                <pre id="reportSummaryText" class="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed bg-gray-50 dark:bg-gray-800/80 p-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200"></pre>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ====================================================== -->
+    <!-- 5. MOBILE BOTTOM 4-TAB NAVIGATION                      -->
+    <!-- ====================================================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 z-30 px-2 py-1.5">
+        <div class="grid grid-cols-4 gap-1">
+            <button type="button" data-tab="entry" class="tab-btn-mobile py-2 rounded-xl text-[11px] font-extrabold text-zomato bg-zomato-light dark:bg-zomato/20">Daily Entry</button>
+            <button type="button" data-tab="targets" class="tab-btn-mobile py-2 rounded-xl text-[11px] font-bold text-gray-500 dark:text-gray-400">Daily Target</button>
+            <button type="button" data-tab="cod" class="tab-btn-mobile py-2 rounded-xl text-[11px] font-bold text-gray-500 dark:text-gray-400">COD Khata</button>
+            <button type="button" data-tab="report" class="tab-btn-mobile py-2 rounded-xl text-[11px] font-bold text-gray-500 dark:text-gray-400">Report</button>
+        </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toastBanner" class="fixed bottom-16 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-extrabold shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+    <script>
+        (function () {
+            // --- Storage Keys ---
+            const PROFILE_KEY = 'adesh_rider_profile_v1';
+            const PASSWORD_KEY = 'adesh_rider_pwd_v1';
+            const THEME_KEY = 'adesh_rider_theme_v1';
+            const DATA_PREFIX = 'adesh_rider_month_';
+
+            const DEFAULT_PROFILE = {
+                name: 'Adesh Kumar',
+                role: 'Zomato Rider',
+                riderId: '',
+                city: 'Noida'
+            };
+
+            // --- State ---
+            let profile = loadProfile();
+            let appPassword = localStorage.getItem(PASSWORD_KEY) || '7457';
+            let activeTab = 'entry';
+            let selectedMonth = getTodayStr().slice(0, 7); // YYYY-MM
+            let monthData = loadMonthData(selectedMonth);
+
+            // --- Date Helpers ---
+            function getTodayStr() {
+                const d = new Date();
+                const yyyy = d.getFullYear();
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            }
+
+            function getDaysInMonth(ym) {
+                const [y, m] = ym.split('-').map(Number);
+                return new Date(y, m, 0).getDate();
+            }
+
+            function formatDisplayDate(dateStr) {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', weekday: 'short' });
+            }
+
+            function formatMonthTitle(ym) {
+                const [y, m] = ym.split('-').map(Number);
+                return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+            }
+
+            function formatINR(num) {
+                return '₹' + Math.round(Number(num) || 0).toLocaleString('en-IN');
+            }
+
+            // --- Storage Functions ---
+            function loadProfile() {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY));
+                    return saved ? { ...DEFAULT_PROFILE, ...saved } : { ...DEFAULT_PROFILE };
+                } catch (_) {
+                    return { ...DEFAULT_PROFILE };
+                }
+            }
+
+            function saveProfile() {
+                localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+            }
+
+            function loadMonthData(ym) {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(DATA_PREFIX + ym));
+                    if (raw && typeof raw === 'object') {
+                        return {
+                            targets: raw.targets || {},
+                            entries: raw.entries || {},
+                            codLogs: Array.isArray(raw.codLogs) ? raw.codLogs : []
+                        };
+                    }
+                } catch (_) {}
+                return { targets: {}, entries: {}, codLogs: [] };
+            }
+
+            function saveMonthData(ym = selectedMonth, data = monthData) {
+                localStorage.setItem(DATA_PREFIX + ym, JSON.stringify(data));
+            }
+
+            // --- Toast ---
+            const toastBanner = document.getElementById('toastBanner');
+            let toastTimer = null;
+            function showToast(msg) {
+                toastBanner.textContent = msg;
+                toastBanner.classList.remove('opacity-0');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastBanner.classList.add('opacity-0'), 2200);
+            }
+
+            // --- Theme ---
+            function applyTheme(mode) {
+                const html = document.documentElement;
+                const moon = document.getElementById('themeMoonIcon');
+                const sun = document.getElementById('themeSunIcon');
+                if (mode === 'dark') {
+                    html.classList.add('dark');
+                    moon.classList.add('hidden');
+                    sun.classList.remove('hidden');
+                } else {
+                    html.classList.remove('dark');
+                    sun.classList.add('hidden');
+                    moon.classList.remove('hidden');
+                }
+                localStorage.setItem(THEME_KEY, mode);
+            }
+
+            document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+            });
+
+            // --- Lock Screen Logic ---
+            const lockScreen = document.getElementById('lockScreen');
+            const lockPinInput = document.getElementById('lockPinInput');
+            const lockErrorMsg = document.getElementById('lockErrorMsg');
+
+            function lockApp() {
+                lockScreen.classList.remove('hidden');
+                lockPinInput.value = '';
+                lockErrorMsg.classList.add('hidden');
+                setTimeout(() => lockPinInput.focus(), 50);
+            }
+
+            function unlockApp() {
+                lockScreen.classList.add('hidden');
+                lockPinInput.value = '';
+                lockErrorMsg.classList.add('hidden');
+                if (activeTab === 'entry') {
+                    setTimeout(() => {
+                        const earnEl = document.getElementById('zomatoEarning');
+                        if (earnEl) { earnEl.focus(); earnEl.select(); }
+                    }, 50);
+                }
+            }
+
+            document.getElementById('unlockForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (lockPinInput.value.trim() === appPassword) {
+                    unlockApp();
+                } else {
+                    lockErrorMsg.classList.remove('hidden');
+                    lockPinInput.classList.add('animate-shake', 'border-red-500');
+                    setTimeout(() => lockPinInput.classList.remove('animate-shake', 'border-red-500'), 500);
+                    lockPinInput.select();
+                }
+            });
+
+            document.querySelectorAll('.pin-pad-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (lockPinInput.value.length < 12) {
+                        lockPinInput.value += btn.dataset.pinKey;
+                    }
+                });
+            });
+            document.getElementById('pinClearBtn').addEventListener('click', () => { lockPinInput.value = ''; });
+            document.getElementById('pinBackBtn').addEventListener('click', () => { lockPinInput.value = lockPinInput.value.slice(0, -1); });
+            document.getElementById('lockAppBtn').addEventListener('click', lockApp);
+
+            // --- Profile Drawer Logic ---
+            const profileDrawer = document.getElementById('profileDrawer');
+            const profileDrawerBackdrop = document.getElementById('profileDrawerBackdrop');
+
+            function applyProfileToUI() {
+                const displayName = (profile.name || 'Adesh Kumar').trim();
+                const welcomeText = `Welcome to ${displayName}`;
+                document.title = `${welcomeText} - Rider Tracker`;
+                document.getElementById('lockTitle').textContent = welcomeText;
+                document.getElementById('headerWelcomeTitle').textContent = welcomeText;
+
+                const subParts = [profile.role || 'Zomato Rider', profile.city, profile.riderId ? `ID: ${profile.riderId}` : ''].filter(Boolean);
+                const subText = subParts.join(' • ');
+                document.getElementById('headerSubInfo').textContent = subText;
+                document.getElementById('drawerSubtitle').textContent = subText;
+
+                const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'AK';
+                document.getElementById('drawerAvatar').textContent = initials;
+
+                document.getElementById('profName').value = profile.name || '';
+                document.getElementById('profRole').value = profile.role || '';
+                document.getElementById('profId').value = profile.riderId || '';
+                document.getElementById('profCity').value = profile.city || '';
+            }
+
+            function openProfileDrawer() {
+                applyProfileToUI();
+                profileDrawerBackdrop.classList.remove('hidden');
+                profileDrawer.classList.remove('translate-x-full');
+                setTimeout(() => {
+                    const nameEl = document.getElementById('profName');
+                    if (nameEl) { nameEl.focus(); nameEl.select(); }
+                }, 100);
+            }
+
+            function closeProfileDrawer() {
+                profileDrawer.classList.add('translate-x-full');
+                profileDrawerBackdrop.classList.add('hidden');
+            }
+
+            document.getElementById('openProfileBtn').addEventListener('click', openProfileDrawer);
+            document.getElementById('closeProfileBtn').addEventListener('click', closeProfileDrawer);
+            profileDrawerBackdrop.addEventListener('click', closeProfileDrawer);
+
+            document.getElementById('profileForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                profile.name = document.getElementById('profName').value.trim() || 'Adesh Kumar';
+                profile.role = document.getElementById('profRole').value.trim() || 'Zomato Rider';
+                profile.riderId = document.getElementById('profId').value.trim();
+                profile.city = document.getElementById('profCity').value.trim();
+                saveProfile();
+                applyProfileToUI();
+                renderReport();
+                showToast('Profile save ho gayi!');
+                closeProfileDrawer();
+            });
+
+            document.getElementById('changePasswordForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const oldPwd = document.getElementById('currentPwdInput').value.trim();
+                const newPwd = document.getElementById('newPwdInput').value.trim();
+                const confirmPwd = document.getElementById('confirmPwdInput').value.trim();
+
+                if (oldPwd !== appPassword) {
+                    showToast('Purana password galat hai!');
+                    document.getElementById('currentPwdInput').focus();
+                    return;
+                }
+                if (newPwd.length < 4) {
+                    showToast('Naya password kam se kam 4 digit ka rakhein!');
+                    document.getElementById('newPwdInput').focus();
+                    return;
+                }
+                if (newPwd !== confirmPwd) {
+                    showToast('New aur Confirm password match nahi hue!');
+                    document.getElementById('confirmPwdInput').focus();
+                    return;
+                }
+
+                appPassword = newPwd;
+                localStorage.setItem(PASSWORD_KEY, appPassword);
+                document.getElementById('changePasswordForm').reset();
+                showToast('Password update ho gaya!');
+                closeProfileDrawer();
+            });
+
+            // --- Silent Fast Enter-Key Navigation ---
+            function bindEnterFlow(inputs, onSubmit, shouldSubmitNow) {
+                inputs.forEach((input, idx) => {
+                    input.addEventListener('keydown', (e) => {
+                        if (e.key !== 'Enter') return;
+                        e.preventDefault();
+                        if (e.shiftKey) {
+                            const prev = inputs[idx - 1];
+                            if (prev) { prev.focus(); if (prev.type !== 'date') prev.select(); }
+                            return;
+                        }
+                        if ((shouldSubmitNow && shouldSubmitNow(input, idx)) || idx === inputs.length - 1) {
+                            onSubmit();
+                        } else {
+                            const next = inputs[idx + 1];
+                            if (next) { next.focus(); if (next.type !== 'date') next.select(); }
+                        }
+                    });
+                });
+            }
+
+            document.addEventListener('focusin', (e) => {
+                const el = e.target;
+                if (el && el.tagName === 'INPUT' && ['number', 'text', 'password'].includes(el.type)) {
+                    setTimeout(() => { try { el.select(); } catch (_) {} }, 0);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !profileDrawer.classList.contains('translate-x-full')) {
+                    closeProfileDrawer();
+                }
+            });
+
+            // --- Month Switching ---
+            const monthPickerInput = document.getElementById('monthPickerInput');
+            const entryDateInput = document.getElementById('entryDate');
+            const codFormDateInput = document.getElementById('codFormDate');
+
+            function switchMonth(ym) {
+                if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return;
+                selectedMonth = ym;
+                monthPickerInput.value = selectedMonth;
+                monthData = loadMonthData(selectedMonth);
+
+                const today = getTodayStr();
+                const defaultDate = today.startsWith(selectedMonth) ? today : `${selectedMonth}-01`;
+                entryDateInput.value = defaultDate;
+                codFormDateInput.value = defaultDate;
+
+                loadDateIntoEntryForm(defaultDate);
+                renderAll();
+            }
+
+            monthPickerInput.addEventListener('change', () => switchMonth(monthPickerInput.value));
+
+            document.getElementById('prevMonthBtn').addEventListener('click', () => {
+                const [y, m] = selectedMonth.split('-').map(Number);
+                const prev = new Date(y, m - 2, 1);
+                switchMonth(`${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}`);
+            });
+
+            document.getElementById('nextMonthBtn').addEventListener('click', () => {
+                const [y, m] = selectedMonth.split('-').map(Number);
+                const next = new Date(y, m, 1);
+                switchMonth(`${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`);
+            });
+
+            // --- Tab Switching ---
+            function switchTab(tabName) {
+                activeTab = tabName;
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    const isActive = btn.dataset.tab === tabName;
+                    btn.className = isActive
+                        ? 'tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-zomato'
+                        : 'tab-btn px-4 py-1.5 rounded-xl text-xs font-extrabold transition text-white/90 hover:bg-white/15';
+                });
+
+                document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+                    const isActive = btn.dataset.tab === tabName;
+                    btn.className = isActive
+                        ? 'tab-btn-mobile py-2 rounded-xl text-[11px] font-extrabold text-zomato bg-zomato-light dark:bg-zomato/20'
+                        : 'tab-btn-mobile py-2 rounded-xl text-[11px] font-bold text-gray-500 dark:text-gray-400';
+                });
+
+                if (tabName === 'report') renderReport();
+            }
+
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // --- TAB 1: DAILY ENTRY LOGIC ---
+            const isOffDayToggle = document.getElementById('isOffDayToggle');
+            const workingInputsWrap = document.getElementById('workingInputsWrap');
+            const zomatoEarningInput = document.getElementById('zomatoEarning');
+            const petrolExpenseInput = document.getElementById('petrolExpense');
+            const foodExpenseInput = document.getElementById('foodExpense');
+            const entryNoteInput = document.getElementById('entryNote');
+
+            function updateOffDayUI() {
+                if (isOffDayToggle.checked) {
+                    workingInputsWrap.classList.add('opacity-40', 'pointer-events-none');
+                } else {
+                    workingInputsWrap.classList.remove('opacity-40', 'pointer-events-none');
+                }
+            }
+            isOffDayToggle.addEventListener('change', updateOffDayUI);
+
+            document.querySelectorAll('.quick-add-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = document.getElementById(btn.dataset.addTarget);
+                    const val = Number(btn.dataset.addVal) || 0;
+                    target.value = (Number(target.value) || 0) + val;
+                });
+            });
+
+            function loadDateIntoEntryForm(dateStr) {
+                if (!dateStr) return;
+                const ym = dateStr.slice(0, 7);
+                const dataObj = ym === selectedMonth ? monthData : loadMonthData(ym);
+                const dayNum = Number(dateStr.split('-')[2]);
+                const dayTarget = Number(dataObj.targets[dayNum]) || 0;
+                document.getElementById('entryDayTargetBadge').textContent = `Target: ${formatINR(dayTarget)}`;
+
+                const existing = dataObj.entries[dateStr];
+                if (existing) {
+                    isOffDayToggle.checked = !!existing.offDay;
+                    zomatoEarningInput.value = existing.earning || '';
+                    petrolExpenseInput.value = existing.petrol || '';
+                    foodExpenseInput.value = existing.food || '';
+                    entryNoteInput.value = existing.note || '';
+                } else {
+                    isOffDayToggle.checked = false;
+                    zomatoEarningInput.value = '';
+                    petrolExpenseInput.value = '';
+                    foodExpenseInput.value = '';
+                    entryNoteInput.value = '';
+                }
+                updateOffDayUI();
+            }
+
+            entryDateInput.addEventListener('change', () => {
+                const dateStr = entryDateInput.value;
+                if (!dateStr) return;
+                const ym = dateStr.slice(0, 7);
+                if (ym !== selectedMonth) {
+                    selectedMonth = ym;
+                    monthPickerInput.value = selectedMonth;
+                    monthData = loadMonthData(selectedMonth);
+                    renderAll();
+                }
+                loadDateIntoEntryForm(dateStr);
+            });
+
+            document.getElementById('dailyEntryForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const dateStr = entryDateInput.value;
+                if (!dateStr) return;
+
+                const ym = dateStr.slice(0, 7);
+                if (ym !== selectedMonth) {
+                    selectedMonth = ym;
+                    monthPickerInput.value = selectedMonth;
+                    monthData = loadMonthData(selectedMonth);
+                }
+
+                const offDay = isOffDayToggle.checked;
+                monthData.entries[dateStr] = {
+                    date: dateStr,
+                    offDay,
+                    earning: offDay ? 0 : (Number(zomatoEarningInput.value) || 0),
+                    petrol: offDay ? 0 : (Number(petrolExpenseInput.value) || 0),
+                    food: offDay ? 0 : (Number(foodExpenseInput.value) || 0),
+                    note: entryNoteInput.value.trim()
+                };
+
+                saveMonthData();
+                renderAll();
+                showToast(`${formatDisplayDate(dateStr)} ki entry save ho gayi!`);
+                setTimeout(() => { zomatoEarningInput.focus(); zomatoEarningInput.select(); }, 30);
+            });
+
+            // --- TAB 2: DAILY TARGET LOGIC ---
+            const dailyTargetGrid = document.getElementById('dailyTargetGrid');
+
+            function getMonthlyTargetTotal() {
+                const days = getDaysInMonth(selectedMonth);
+                let total = 0;
+                for (let d = 1; d <= days; d++) {
+                    total += Number(monthData.targets[d]) || 0;
+                }
+                return total;
+            }
+
+            function renderDailyTargets() {
+                const days = getDaysInMonth(selectedMonth);
+                const [y, m] = selectedMonth.split('-').map(Number);
+                dailyTargetGrid.innerHTML = '';
+
+                for (let d = 1; d <= days; d++) {
+                    const dt = new Date(y, m - 1, d);
+                    const weekday = dt.toLocaleDateString('en-IN', { weekday: 'short' });
+                    const isWeekend = dt.getDay() === 0 || dt.getDay() === 5 || dt.getDay() === 6;
+                    const val = monthData.targets[d] !== undefined ? monthData.targets[d] : '';
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-white dark:bg-gray-900 rounded-xl px-3.5 py-2.5 border border-gray-200 dark:border-gray-800 flex items-center justify-between gap-3';
+                    card.innerHTML = `
+                        <div>
+                            <span class="text-xs font-extrabold">Day ${d}</span>
+                            <span class="ml-1.5 text-[11px] font-bold px-1.5 py-0.5 rounded ${isWeekend ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' : 'bg-gray-100 dark:bg-gray-800 text-gray-500'}">${weekday}</span>
+                        </div>
+                        <div class="relative w-32">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-gray-400">₹</span>
+                            <input type="number" data-day-index="${d}" inputmode="numeric" min="0" placeholder="0" value="${val}"
+                                class="daily-target-input w-full pl-6 pr-3 py-1.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-lg text-right text-sm font-extrabold focus:outline-none focus:border-zomato">
+                        </div>
+                    `;
+                    dailyTargetGrid.appendChild(card);
+                }
+
+                document.getElementById('targetTabTotalDisplay').textContent = formatINR(getMonthlyTargetTotal());
+            }
+
+            dailyTargetGrid.addEventListener('input', (e) => {
+                if (!e.target.classList.contains('daily-target-input')) return;
+                const d = Number(e.target.dataset.dayIndex);
+                monthData.targets[d] = Number(e.target.value) || 0;
+                saveMonthData();
+                document.getElementById('targetTabTotalDisplay').textContent = formatINR(getMonthlyTargetTotal());
+                renderSummary();
+            });
+
+            dailyTargetGrid.addEventListener('keydown', (e) => {
+                if (!e.target.classList.contains('daily-target-input')) return;
+                const idx = Number(e.target.dataset.dayIndex);
+                if (e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey)) {
+                    e.preventDefault();
+                    const prev = dailyTargetGrid.querySelector(`.daily-target-input[data-day-index="${idx - 1}"]`);
+                    if (prev) { prev.focus(); prev.select(); }
+                } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const next = dailyTargetGrid.querySelector(`.daily-target-input[data-day-index="${idx + 1}"]`);
+                    if (next) { next.focus(); next.select(); }
+                    else if (e.key === 'Enter') showToast('Daily targets save ho gaye!');
+                }
+            });
+
+            document.getElementById('applyQuickTargetsBtn').addEventListener('click', () => {
+                const monThu = Number(document.getElementById('quickMonThu').value) || 0;
+                const friSun = Number(document.getElementById('quickFriSun').value) || 0;
+                const days = getDaysInMonth(selectedMonth);
+                const [y, m] = selectedMonth.split('-').map(Number);
+
+                for (let d = 1; d <= days; d++) {
+                    const dow = new Date(y, m - 1, d).getDay();
+                    monthData.targets[d] = (dow === 5 || dow === 6 || dow === 0) ? friSun : monThu;
+                }
+                saveMonthData();
+                renderAll();
+                showToast('Sabhi dino par target apply ho gaya!');
+            });
+
+            // --- TAB 3: COD KHATA LOGIC ---
+            document.getElementById('codKhataForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const dateStr = codFormDateInput.value;
+                const aaya = Number(document.getElementById('codFormAaya').value) || 0;
+                const bhara = Number(document.getElementById('codFormBhara').value) || 0;
+                const note = document.getElementById('codFormNote').value.trim();
+
+                if (!dateStr || (aaya === 0 && bhara === 0)) {
+                    showToast('COD Aaya ya Bhara amount daalein!');
+                    return;
+                }
+
+                const ym = dateStr.slice(0, 7);
+                if (ym !== selectedMonth) {
+                    selectedMonth = ym;
+                    monthPickerInput.value = selectedMonth;
+                    monthData = loadMonthData(selectedMonth);
+                }
+
+                monthData.codLogs.push({
+                    id: Date.now(),
+                    date: dateStr,
+                    aaya,
+                    bhara,
+                    note
+                });
+
+                saveMonthData();
+                document.getElementById('codFormAaya').value = '';
+                document.getElementById('codFormBhara').value = '';
+                document.getElementById('codFormNote').value = '';
+                renderAll();
+                showToast('COD entry save ho gayi!');
+                document.getElementById('codFormAaya').focus();
+            });
+
+            function renderCodKhata() {
+                const sorted = [...monthData.codLogs].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+                let totalAaya = 0;
+                let totalBhara = 0;
+                let runningBaki = 0;
+
+                const rowsWithBal = sorted.map(item => {
+                    totalAaya += Number(item.aaya) || 0;
+                    totalBhara += Number(item.bhara) || 0;
+                    runningBaki += (Number(item.aaya) || 0) - (Number(item.bhara) || 0);
+                    return { ...item, runningBaki };
+                });
+
+                document.getElementById('codTotalAaya').textContent = formatINR(totalAaya);
+                document.getElementById('codTotalBhara').textContent = formatINR(totalBhara);
+                document.getElementById('codTotalBaki').textContent = formatINR(runningBaki);
+
+                const container = document.getElementById('codListContainer');
+                if (rowsWithBal.length === 0) {
+                    container.innerHTML = `<p class="text-xs text-gray-500 dark:text-gray-400 py-8 text-center">Is mahine koi COD entry nahi hai.</p>`;
+                    return;
+                }
+
+                container.inner
