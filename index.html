@@ -141,6 +141,24 @@
       </button>
       <p id="passMsg" class="text-xs font-bold hidden text-center"></p>
     </div>
+
+    <!-- Backup & Restore Data Section -->
+    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3" id="backupSection">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Backup & Restore Data</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">Purana ya naya backup (.json) file yahan se restore ya download karein.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="downloadBackup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow transition">
+          ⬇️ Download Backup
+        </button>
+        <button type="button" onclick="triggerRestoreInput()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow transition">
+          ⬆️ Restore Backup
+        </button>
+      </div>
+      <input id="restoreFileInput" type="file" accept=".json,application/json" onchange="handleRestoreFile(event)" class="hidden" />
+      <p id="backupMsg" class="text-xs font-bold hidden text-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"></p>
+    </div>
   </aside>
 
   <!-- MAIN APP CONTAINER -->
@@ -549,6 +567,13 @@
 
   <script>
     const STORAGE_KEY = 'adesh_zomato_tracker_v4';
+    const LEGACY_KEYS = [
+      'adesh_zomato_tracker_v3',
+      'adesh_zomato_tracker_v2',
+      'adesh_zomato_tracker_v1',
+      'zomato_rider_pro_v1',
+      'rider_tracker_v1'
+    ];
     const DEFAULT_PIN = '7457';
 
     let state = {
@@ -575,7 +600,134 @@
       el.textContent = msg;
       el.classList.remove('opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2000);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
+    }
+
+    // Intelligent Data Migration for Both Old & New Schemas
+    function migrateImportedData(rawObj) {
+      if (!rawObj || typeof rawObj !== 'object') return null;
+
+      // Support wrapped { data: {...} } or { state: {...} } or flat object
+      const src = (rawObj.state && typeof rawObj.state === 'object') ? rawObj.state :
+                  (rawObj.data && typeof rawObj.data === 'object' && !Array.isArray(rawObj.data)) ? rawObj.data : rawObj;
+
+      const migrated = {
+        pin: src.pin ? String(src.pin) : state.pin || DEFAULT_PIN,
+        darkMode: typeof src.darkMode === 'boolean' ? src.darkMode : state.darkMode,
+        nightShiftMode: typeof src.nightShiftMode === 'boolean' ? src.nightShiftMode : true,
+        profile: {
+          name: (src.profile && src.profile.name) || src.riderName || src.name || state.profile.name || 'Adesh Kumar',
+          role: (src.profile && src.profile.role) || src.role || state.profile.role || 'Zomato Night Rider',
+          riderId: (src.profile && (src.profile.riderId || src.profile.id)) || src.riderId || state.profile.riderId || '',
+          city: (src.profile && src.profile.city) || src.city || state.profile.city || 'Noida',
+          phone: (src.profile && (src.profile.phone || src.profile.whatsapp)) || src.phone || state.profile.phone || ''
+        },
+        targets: {},
+        entries: {},
+        cod: []
+      };
+
+      // 1) Migrate Targets (supports { 'YYYY-MM-DD': 1800 } OR { 'YYYY-MM-DD': { amount, orders } } OR array)
+      const rawTargets = src.targets || src.dailyTargets || {};
+      if (Array.isArray(rawTargets)) {
+        rawTargets.forEach(item => {
+          const d = item && (item.date || item.day);
+          if (d) {
+            migrated.targets[d] = {
+              amount: Number(item.amount ?? item.target ?? item.value ?? 0) || 0,
+              orders: Number(item.orders ?? item.targetOrders ?? 0) || 0
+            };
+          }
+        });
+      } else if (rawTargets && typeof rawTargets === 'object') {
+        Object.keys(rawTargets).forEach(d => {
+          const val = rawTargets[d];
+          if (typeof val === 'number' || typeof val === 'string') {
+            migrated.targets[d] = { amount: Number(val) || 0, orders: 0 };
+          } else if (val && typeof val === 'object') {
+            migrated.targets[d] = {
+              amount: Number(val.amount ?? val.target ?? val.earning ?? 0) || 0,
+              orders: Number(val.orders ?? val.targetOrders ?? 0) || 0
+            };
+          }
+        });
+      }
+
+      // 2) Migrate Entries (supports object keyed by date OR array of entry objects)
+      const rawEntries = src.entries || src.logs || src.dailyEntries || {};
+      const normalizeEntry = (e) => {
+        if (!e || typeof e !== 'object') return null;
+        const hasSplit = (e.earn1 !== undefined || e.earn2 !== undefined);
+        const totalEarn = Number(e.earning ?? e.zomato ?? e.amount ?? e.income ?? 0) || 0;
+        const totalOrd = Number(e.orders ?? e.totalOrders ?? e.orderCount ?? 0) || 0;
+        const earn1 = hasSplit ? (Number(e.earn1) || 0) : totalEarn;
+        const earn2 = hasSplit ? (Number(e.earn2) || 0) : 0;
+        const ord1 = hasSplit ? (Number(e.ord1) || 0) : totalOrd;
+        const ord2 = hasSplit ? (Number(e.ord2) || 0) : 0;
+        const petrol = Number(e.petrol ?? e.fuel ?? 0) || 0;
+        const food = Number(e.food ?? e.expense ?? e.other ?? e.otherExpense ?? 0) || 0;
+        const isOff = Boolean(e.isOff || e.off || e.status === 'off');
+        return {
+          earn1,
+          ord1,
+          earn2,
+          ord2,
+          earning: hasSplit ? (earn1 + earn2) : totalEarn,
+          orders: hasSplit ? (ord1 + ord2) : totalOrd,
+          petrol,
+          food,
+          note: e.note || e.remark || (isOff ? 'Chutti (Off Day)' : ''),
+          isOff
+        };
+      };
+
+      if (Array.isArray(rawEntries)) {
+        rawEntries.forEach(item => {
+          const d = item && item.date;
+          const norm = normalizeEntry(item);
+          if (d && norm) migrated.entries[d] = norm;
+        });
+      } else if (rawEntries && typeof rawEntries === 'object') {
+        Object.keys(rawEntries).forEach(d => {
+          const norm = normalizeEntry(rawEntries[d]);
+          if (norm) migrated.entries[d] = norm;
+        });
+      }
+
+      // 3) Migrate COD Khata (supports array or date-keyed object)
+      const rawCod = src.cod || src.codEntries || src.codKhata || [];
+      if (Array.isArray(rawCod)) {
+        rawCod.forEach((item, idx) => {
+          if (!item || typeof item !== 'object') return;
+          const date = item.date || getActiveShiftDateStr();
+          const aaya = Number(item.aaya ?? item.received ?? item.in ?? item.codIn ?? 0) || 0;
+          const bhara = Number(item.bhara ?? item.deposited ?? item.paid ?? item.out ?? item.codOut ?? 0) || 0;
+          if (aaya > 0 || bhara > 0 || item.note) {
+            migrated.cod.push({
+              id: item.id || (Date.now() + idx),
+              date,
+              aaya,
+              bhara,
+              note: item.note || item.remark || ''
+            });
+          }
+        });
+      } else if (rawCod && typeof rawCod === 'object') {
+        Object.keys(rawCod).forEach((d, idx) => {
+          const item = rawCod[d];
+          if (item && typeof item === 'object') {
+            migrated.cod.push({
+              id: item.id || (Date.now() + idx),
+              date: item.date || d,
+              aaya: Number(item.aaya ?? item.received ?? 0) || 0,
+              bhara: Number(item.bhara ?? item.deposited ?? 0) || 0,
+              note: item.note || ''
+            });
+          }
+        });
+      }
+
+      return migrated;
     }
 
     function loadState() {
@@ -588,6 +740,19 @@
             ...parsed,
             profile: { ...state.profile, ...(parsed.profile || {}) }
           };
+        } else {
+          // Auto-migrate from older browser storage keys if current storage is empty
+          for (const oldKey of LEGACY_KEYS) {
+            const oldRaw = localStorage.getItem(oldKey);
+            if (oldRaw) {
+              const migrated = migrateImportedData(JSON.parse(oldRaw));
+              if (migrated) {
+                state = migrated;
+                saveState();
+                break;
+              }
+            }
+          }
         }
       } catch (e) {}
       if (!state.pin) state.pin = DEFAULT_PIN;
@@ -598,6 +763,85 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+    }
+
+    // BACKUP DOWNLOAD & RESTORE FUNCTIONS
+    function downloadBackup() {
+      const todayStr = getActiveShiftDateStr();
+      const safeName = (state.profile.name || 'Adesh').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const fileName = `${safeName}_Rider_Backup_${todayStr}.json`;
+      const payload = JSON.stringify({
+        app: 'Adesh Kumar Rider Pro Tracker',
+        version: 'v4',
+        exportedAt: new Date().toISOString(),
+        ...state
+      }, null, 2);
+
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const msg = document.getElementById('backupMsg');
+      msg.textContent = `Backup downloaded: ${fileName}`;
+      msg.classList.remove('hidden', 'text-red-600', 'bg-red-50', 'border-red-200');
+      msg.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+      showToast('Backup File Downloaded!');
+    }
+
+    function triggerRestoreInput() {
+      const inp = document.getElementById('restoreFileInput');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const msg = document.getElementById('backupMsg');
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const migrated = migrateImportedData(parsed);
+          if (!migrated) throw new Error('Invalid JSON');
+
+          state = migrated;
+          saveState();
+          applyBranding();
+          updateNightShiftUI();
+
+          // Jump to the latest entry month if restored data has entries
+          const entryDates = Object.keys(state.entries).sort();
+          const targetDates = Object.keys(state.targets).sort();
+          const latestDate = entryDates[entryDates.length - 1] || targetDates[targetDates.length - 1] || getActiveShiftDateStr();
+          currentMonth = latestDate.slice(0, 7);
+          document.getElementById('monthPicker').value = currentMonth;
+
+          loadEntryForDate();
+          renderAll();
+
+          const eCount = Object.keys(state.entries).length;
+          const tCount = Object.keys(state.targets).length;
+          const cCount = state.cod.length;
+
+          msg.textContent = `Restore Pura Hua! (${eCount} Entries, ${tCount} Targets, ${cCount} COD records)`;
+          msg.classList.remove('hidden', 'text-red-600', 'bg-red-50', 'border-red-200');
+          msg.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+          showToast('Purana Data Restore Ho Gaya!');
+        } catch (err) {
+          msg.textContent = 'Galat file! Kripya sahi backup (.json) file chunein.';
+          msg.classList.remove('hidden', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+          msg.classList.add('text-red-600', 'bg-red-50', 'border-red-200');
+        }
+      };
+      reader.readAsText(file);
     }
 
     // Night Shift Date Helper: if Night Shift Mode is ON and hour < 6 AM, use yesterday's date
