@@ -1,322 +1,69 @@
-<!-- ... existing code ... -->
-        .pb-nav {
-            padding-bottom: 5.5rem;
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Adesh Kumar - Rider Tracker</title>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        zomato: {
+                            DEFAULT: '#E23744',
+                            dark: '#CB202D',
+                            light: '#FDEBED'
+                        }
+                    }
+                }
+            }
         }
-        /* Crisp Zomato red focus glow for fast laptop keyboard flow */
-        input:focus {
-            box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.22);
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
         }
+        .animate-shake { animation: shake 0.25s ease-in-out 2; }
     </style>
 </head>
-<body class="bg-gray-100 dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-200 pb-nav md:pb-14">
+<body class="bg-gray-100 dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-200 pb-20 md:pb-8">
 
     <!-- ====================================================== -->
-<!-- ... existing code ... -->
-            <!-- 1. Edit Profile Section -->
-            <form id="profileForm" class="space-y-3" autocomplete="off">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">1. Rider Profile Details</h3>
-                <div>
-                    <label for="profName" class="block text-xs font-bold mb-1">Full Name (Header par dikhega)</label>
-                    <input type="text" id="profName" data-prof-order="1" required maxlength="35" placeholder="Jaise: Adesh Kumar" class="enter-nav-profile w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
-                </div>
-                <div>
-                    <label for="profRole" class="block text-xs font-bold mb-1">Platform / Role</label>
-                    <input type="text" id="profRole" data-prof-order="2" maxlength="40" placeholder="Jaise: Zomato Rider" class="enter-nav-profile w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-semibold focus:outline-none focus:border-zomato">
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label for="profId" class="block text-xs font-bold mb-1">Rider ID / Phone</label>
-                        <input type="text" id="profId" data-prof-order="3" maxlength="20" placeholder="Optional" class="enter-nav-profile w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-xs font-semibold focus:outline-none focus:border-zomato">
-                    </div>
-                    <div>
-                        <label for="profCity" class="block text-xs font-bold mb-1">City / Area</label>
-                        <input type="text" id="profCity" data-prof-order="4" data-prof-submit="true" maxlength="25" placeholder="Optional" class="enter-nav-profile w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-xs font-semibold focus:outline-none focus:border-zomato">
-                    </div>
-                </div>
-                <button type="submit" class="w-full py-2.5 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-sm transition">
-                    ✓ Save Profile (Enter)
-                </button>
-            </form>
-
-            <hr class="border-gray-200 dark:border-gray-800">
-
-            <!-- 2. Change Password / PIN Section -->
-            <form id="changePasswordForm" class="space-y-3" autocomplete="off">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 dark:text-gray-400">2. Change Password / PIN</h3>
-                <div>
-                    <label for="currentPwdInput" class="block text-xs font-bold mb-1">Current Password</label>
-                    <input type="password" id="currentPwdInput" data-pwd-order="1" required placeholder="Purana password daalein" class="enter-nav-pwd w-full px-3.5 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
-                </div>
-                <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                        <label for="newPwdInput" class="block text-xs font-bold mb-1">New Password</label>
-                        <input type="password" id="newPwdInput" data-pwd-order="2" required minlength="4" placeholder="Naya PIN" class="enter-nav-pwd w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
-                    </div>
-                    <div>
-                        <label for="confirmPwdInput" class="block text-xs font-bold mb-1">Confirm New</label>
-                        <input type="password" id="confirmPwdInput" data-pwd-order="3" data-pwd-submit="true" required minlength="4" placeholder="Dobara likhein" class="enter-nav-pwd w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:border-zomato">
-                    </div>
-                </div>
-                <button type="submit" class="w-full py-2.5 bg-gray-900 dark:bg-gray-700 hover:bg-black dark:hover:bg-gray-600 active:scale-95 text-white font-extrabold text-sm rounded-xl transition">
-                    🔑 Password Update Karein (Enter)
-                </button>
-            </form>
-<!-- ... existing code ... -->
-            <div class="text-xs font-semibold text-gray-600 dark:text-gray-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 px-3.5 py-2 rounded-xl">
-                ⚡ Fast Flow: <span class="font-extrabold text-gray-900 dark:text-white">Enter</span> Next/Save • <span class="font-extrabold text-gray-900 dark:text-white">Shift+Enter</span> Back • <span class="font-extrabold text-gray-900 dark:text-white">Alt+1/2/3</span> Tabs
+    <!-- 1. CLEAN PASSWORD LOCK SCREEN (Default PIN: 7457)      -->
+    <!-- ====================================================== -->
+    <div id="lockScreen" class="fixed inset-0 z-50 bg-gray-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-800 p-6 sm:p-7 text-center">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-zomato text-white flex items-center justify-center shadow-lg">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
             </div>
-        </div>
-<!-- ... existing code ... -->
-                    <div class="lg:col-span-7 bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row sm:items-end gap-3">
-                        <div class="flex-1">
-                            <label for="quickMonThu" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Mon–Thu Target (₹)</label>
-                            <input type="number" id="quickMonThu" data-quick-order="1" inputmode="numeric" min="0" value="1000" class="enter-nav-quick w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
-                        </div>
-                        <div class="flex-1">
-                            <label for="quickFriSun" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Fri–Sun Target (₹)</label>
-                            <input type="number" id="quickFriSun" data-quick-order="2" data-quick-submit="true" inputmode="numeric" min="0" value="1400" class="enter-nav-quick w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold focus:outline-none focus:border-zomato">
-                        </div>
-                        <button id="applyQuickTargetsBtn" type="button" class="py-2.5 px-5 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-xs rounded-xl transition shrink-0">
-                            ⚡ Sab Par Apply Karein
-                        </button>
-                    </div>
-<!-- ... existing code ... -->
-    <!-- Sticky Mobile Bottom 4-Tab Navigation Bar -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 z-30 px-2 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
-<!-- ... existing code ... -->
-    </nav>
+            <h1 id="lockTitle" class="text-xl font-extrabold text-gray-900 dark:text-white tracking-tight">Welcome to Adesh Kumar</h1>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 mb-5">App kholne ke liye Password daalein</p>
 
-    <!-- Desktop/Laptop Fixed Keyboard Shortcut Hint Bar -->
-    <footer class="hidden md:flex fixed bottom-0 left-0 right-0 z-20 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-t border-gray-200 dark:border-gray-800 px-4 py-2 items-center justify-center text-[11px] font-semibold text-gray-600 dark:text-gray-400 shadow-sm">
-        <div class="max-w-[1150px] w-full flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">↵ Enter</kbd> Next / Save</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">Shift+↵</kbd> Back</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">↑ ↓</kbd> Targets</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">Alt+1/2/3/4</kbd> Tabs</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">Alt+P</kbd> Profile</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">Alt+L</kbd> Lock</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">Alt+D</kbd> Night</span>
-            <span><kbd class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-extrabold text-gray-900 dark:text-gray-100">Esc</kbd> Close</span>
-        </div>
-    </footer>
+            <form id="unlockForm" class="space-y-3" autocomplete="off">
+                <input type="password" id="lockPinInput" inputmode="numeric" maxlength="12" placeholder="Password daalein"
+                    class="w-full text-center tracking-[0.25em] text-lg font-extrabold px-4 py-3 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-2xl focus:outline-none focus:border-zomato">
+                <p id="lockErrorMsg" class="hidden text-xs font-bold text-red-600 dark:text-red-400">Galat Password! Dobara koshish karein.</p>
+                <button type="submit" class="w-full py-3 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-sm rounded-2xl shadow-md transition">
+                    Unlock
+                </button>
+            </form>
 
-    <!-- Custom Confirmation Modal -->
-<!-- ... existing code ... -->
-            function unlockApp() {
-                lockScreen.classList.add('hidden');
-                lockPinInput.value = '';
-                lockErrorMsg.classList.add('hidden');
-                // Immediately focus main Earning input for rapid laptop entry
-                if (activeTab === 'entry') {
-                    setTimeout(() => {
-                        const earnEl = document.getElementById('zomatoEarning');
-                        if (earnEl) { earnEl.focus(); earnEl.select(); }
-                    }, 60);
-                }
-            }
-// ... existing code ...
-            function openProfileDrawer() {
-                applyProfileToUI();
-                profileDrawerBackdrop.classList.remove('hidden');
-                profileDrawer.classList.remove('translate-x-full');
-                setTimeout(() => {
-                    const nameEl = document.getElementById('profName');
-                    if (nameEl) { nameEl.focus(); nameEl.select(); }
-                }, 120);
-            }
-// ... existing code ...
-            const entryNavInputs = Array.from(document.querySelectorAll('.enter-nav-entry'))
-                .sort((a, b) => Number(a.dataset.enterOrder) - Number(b.dataset.enterOrder));
-
-            // Universal Fast Enter & Shift+Enter Navigation Helper
-            function bindEnterFlow(inputs, onSubmit, shouldSubmitImmediately) {
-                inputs.forEach((input, idx) => {
-                    input.addEventListener('keydown', (e) => {
-                        if (e.key !== 'Enter') return;
-                        e.preventDefault();
-                        if (e.shiftKey) {
-                            const prevInput = inputs[idx - 1];
-                            if (prevInput) {
-                                prevInput.focus();
-                                if (typeof prevInput.select === 'function' && prevInput.type !== 'date') prevInput.select();
-                            }
-                            return;
-                        }
-                        if ((shouldSubmitImmediately && shouldSubmitImmediately(input, idx)) || idx === inputs.length - 1) {
-                            onSubmit();
-                        } else {
-                            const nextInput = inputs[idx + 1];
-                            if (nextInput) {
-                                nextInput.focus();
-                                if (typeof nextInput.select === 'function' && nextInput.type !== 'date') nextInput.select();
-                            }
-                        }
-                    });
-                });
-            }
-
-            // Global auto-select on focus for all text, number & password inputs
-            document.addEventListener('focusin', (e) => {
-                const el = e.target;
-                if (el && el.tagName === 'INPUT' && ['number', 'text', 'password'].includes(el.type)) {
-                    setTimeout(() => {
-                        try { el.select(); } catch (_) {}
-                    }, 0);
-                }
-            });
-
-            // Bind Enter / Shift+Enter flow to Daily Entry Form
-            bindEnterFlow(
-                entryNavInputs,
-                () => dailyEntryForm.requestSubmit(),
-                (input) => isOffDayToggle.checked || input.dataset.enterSubmit === 'true'
-            );
-
-            // Bind Enter / Shift+Enter flow to Profile Form
-            const profNavInputs = Array.from(document.querySelectorAll('.enter-nav-profile'))
-                .sort((a, b) => Number(a.dataset.profOrder) - Number(b.dataset.profOrder));
-            bindEnterFlow(
-                profNavInputs,
-                () => document.getElementById('profileForm').requestSubmit(),
-                (input) => input.dataset.profSubmit === 'true'
-            );
-
-            // Bind Enter / Shift+Enter flow to Change Password Form
-            const pwdNavInputs = Array.from(document.querySelectorAll('.enter-nav-pwd'))
-                .sort((a, b) => Number(a.dataset.pwdOrder) - Number(b.dataset.pwdOrder));
-            bindEnterFlow(
-                pwdNavInputs,
-                () => document.getElementById('changePasswordForm').requestSubmit(),
-                (input) => input.dataset.pwdSubmit === 'true'
-            );
-
-            // Bind Enter / Shift+Enter flow to Quick Fill Targets (jumps to Day 1 after Apply)
-            const quickNavInputs = Array.from(document.querySelectorAll('.enter-nav-quick'))
-                .sort((a, b) => Number(a.dataset.quickOrder) - Number(b.dataset.quickOrder));
-            bindEnterFlow(
-                quickNavInputs,
-                () => {
-                    document.getElementById('applyQuickTargetsBtn').click();
-                    setTimeout(() => {
-                        const day1 = dailyTargetListEl.querySelector('.daily-target-input[data-day-index="1"]');
-                        if (day1) {
-                            day1.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                            day1.focus();
-                            day1.select();
-                        }
-                    }, 50);
-                },
-                (input) => input.dataset.quickSubmit === 'true'
-            );
-// ... existing code ...
-                saveMonthData();
-                renderDashboard();
-                renderLiveEntriesTable();
-                loadDateIntoEntryForm(dateStr);
-                showToast(`${formatDisplayDate(dateStr)} ki entry save ho gayi! ✓`);
-                setTimeout(() => {
-                    zomatoEarningInput.focus();
-                    zomatoEarningInput.select();
-                }, 40);
-            });
-// ... existing code ...
-            dailyTargetListEl.addEventListener('keydown', (e) => {
-                if (!e.target.classList.contains('daily-target-input')) return;
-                const currentIdx = Number(e.target.dataset.dayIndex);
-
-                if (e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey)) {
-                    e.preventDefault();
-                    const prevInput = dailyTargetListEl.querySelector(`.daily-target-input[data-day-index="${currentIdx - 1}"]`);
-                    if (prevInput) {
-                        prevInput.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                        prevInput.focus();
-                        prevInput.select();
-                    }
-                } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
-                    e.preventDefault();
-                    const nextInput = dailyTargetListEl.querySelector(`.daily-target-input[data-day-index="${currentIdx + 1}"]`);
-                    if (nextInput) {
-                        nextInput.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-                        nextInput.focus();
-                        nextInput.select();
-                    } else if (e.key === 'Enter') {
-                        e.target.blur();
-                        showToast('Poore mahine ke targets save ho gaye! 🎯');
-                    }
-                }
-            });
-// ... existing code ...
-            // --- TAB 3: COD KHATA ---
-            const codKhataForm = document.getElementById('codKhataForm');
-            const codNavInputs = Array.from(document.querySelectorAll('.enter-nav-cod'))
-                .sort((a, b) => Number(a.dataset.codOrder) - Number(b.dataset.codOrder));
-
-            bindEnterFlow(
-                codNavInputs,
-                () => codKhataForm.requestSubmit(),
-                (input) => input.dataset.codSubmit === 'true'
-            );
-// ... existing code ...
-            // --- Global Laptop Keyboard Shortcuts ---
-            document.addEventListener('keydown', (e) => {
-                // Escape closes any open drawer or modal cleanly
-                if (e.key === 'Escape') {
-                    if (!profileDrawer.classList.contains('translate-x-full')) {
-                        closeProfileDrawer();
-                        return;
-                    }
-                    if (!confirmModal.classList.contains('hidden')) {
-                        closeConfirmModal();
-                        return;
-                    }
-                    if (!quickTargetModal.classList.contains('hidden')) {
-                        quickTargetModal.classList.add('hidden');
-                        quickTargetModal.classList.remove('flex');
-                        return;
-                    }
-                }
-
-                // Ignore Alt shortcuts while app is locked
-                if (!lockScreen.classList.contains('hidden')) return;
-
-                if (e.altKey && !e.ctrlKey && !e.metaKey) {
-                    const key = e.key.toLowerCase();
-                    if (key === '1') {
-                        e.preventDefault();
-                        switchTab('entry');
-                        setTimeout(() => { zomatoEarningInput.focus(); zomatoEarningInput.select(); }, 40);
-                    } else if (key === '2') {
-                        e.preventDefault();
-                        switchTab('targets');
-                        setTimeout(() => {
-                            const day1 = dailyTargetListEl.querySelector('.daily-target-input[data-day-index="1"]');
-                            if (day1) { day1.focus(); day1.select(); }
-                        }, 40);
-                    } else if (key === '3') {
-                        e.preventDefault();
-                        switchTab('cod');
-                        setTimeout(() => {
-                            const codEl = document.getElementById('codFormAaya');
-                            if (codEl) { codEl.focus(); codEl.select(); }
-                        }, 40);
-                    } else if (key === '4') {
-                        e.preventDefault();
-                        switchTab('history');
-                    } else if (key === 'p') {
-                        e.preventDefault();
-                        if (profileDrawer.classList.contains('translate-x-full')) openProfileDrawer();
-                        else closeProfileDrawer();
-                    } else if (key === 'l') {
-                        e.preventDefault();
-                        lockApp();
-                    } else if (key === 'd') {
-                        e.preventDefault();
-                        const isDark = document.documentElement.classList.contains('dark');
-                        applyTheme(isDark ? 'light' : 'dark');
-                    }
-                }
-            });
-
-            // --- Initialize ---
-            applyTheme(localStorage.getItem(THEME_KEY) || 'light');
-// ... existing code ...
+            <!-- Touch Keypad for Mobile -->
+            <div class="grid grid-cols-3 gap-2 mt-4 sm:hidden">
+                <button type="button" data-pin-key="1" class="pin-pad-btn py-2.5 bg-gray-100 dark:bg-gray-800 rounded-xl font-extrabold text-base active:bg-gray-200 dark:active:bg-gray-700">1</button>
