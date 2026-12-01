@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Zomato Rider Pro Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        zomato: {
+                            DEFAULT: '#E23744',
+                            dark: '#CB202D',
+                            light: '#FEF2F2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hide number input spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        /* Toast slide-up animation */
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-animate {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+        /* Safe bottom padding for mobile nav */
+        .pb-nav {
+            padding-bottom: 5.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen transition-colors duration-200 pb-nav md:pb-10">
+
+    <!-- Main App Container -->
+    <div class="max-w-lg mx-auto min-h-screen flex flex-col">
+
+        <!-- Sticky Top Header -->
+        <header class="bg-zomato text-white px-4 pt-3.5 pb-4 rounded-b-3xl shadow-md sticky top-0 z-30">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Zomato Rider Pro</h1>
+                        <p class="text-[11px] text-red-100 font-medium">Daily Target, Kharcha & COD Hisab</p>
+                    </div>
+                </div>
+
+                <!-- Night Shift Dark/Light Mode Toggle -->
+                <button id="themeToggleBtn" type="button" aria-label="Toggle Night Mode" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                    <span id="themeIcon">🌙</span>
+                    <span id="themeText">Night</span>
+                </button>
+            </div>
+
+            <!-- Month Selector Bar -->
+            <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-1 flex items-center justify-between">
+                <button id="prevMonthBtn" type="button" aria-label="Previous Month" class="w-10 h-9 rounded-xl flex items-center justify-center hover:bg-white/20 active:scale-95 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <div class="relative flex items-center justify-center">
+                    <span id="currentMonthLabel" class="text-sm sm:text-base font-extrabold tracking-wide px-3 py-1">December 2026</span>
+                    <input id="monthPickerInput" type="month" aria-label="Select Month" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                </div>
+                <button id="nextMonthBtn" type="button" aria-label="Next Month" class="w-10 h-9 rounded-xl flex items-center justify-center hover:bg-white/20 active:scale-95 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Desktop Top Navigation Pills (Hidden on mobile, shown on md+) -->
+        <nav class="hidden md:grid grid-cols-4 gap-2 px-4 pt-4">
+            <button type="button" data-tab="entry" class="nav-btn py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>📝</span> Aaj ki Entry
+            </button>
+            <button type="button" data-tab="targets" class="nav-btn py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>🎯</span> Daily Target
+            </button>
+            <button type="button" data-tab="cod" class="nav-btn py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>💵</span> COD Khata
+            </button>
+            <button type="button" data-tab="history" class="nav-btn py-2.5 px-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+                <span>📊</span> History
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="px-3.5 pt-3.5 space-y-3.5 flex-1">
+
+            <!-- ========================================== -->
+            <!-- ALWAYS VISIBLE TOP DASHBOARD SUMMARY       -->
+            <!-- ========================================== -->
+            <section id="dashboardSummary" class="space-y-3">
+
+                <!-- 1. Monthly Progress Card -->
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wide text-gray-500 dark:text-gray-400">Monthly Target Progress</span>
+                        </div>
+                        <span id="dashPercent" class="text-sm font-black text-zomato">0%</span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-3 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden mb-3.5">
+                        <div id="dashProgressBar" class="h-full bg-zomato rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- 3 Key Monthly Stats -->
+                    <div class="grid grid-cols-3 gap-2 text-center mb-3">
+                        <div class="bg-gray-50 dark:bg-gray-800/70 rounded-xl p-2 border border-gray-100 dark:border-gray-800">
+                            <p class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase">Total Target</p>
+                            <p id="dashMonthlyTarget" class="text-sm sm:text-base font-black text-gray-900 dark:text-white mt-0.5">₹0</p>
+                        </div>
+                        <div class="bg-emerald-50 dark:bg-emerald-950/50 rounded-xl p-2 border border-emerald-100 dark:border-emerald-900/50">
+                            <p class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 uppercase">Kamai Hui</p>
+                            <p id="dashTotalEarning" class="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-400 mt-0.5">₹0</p>
+                        </div>
+                        <div class="bg-red-50 dark:bg-red-950/40 rounded-xl p-2 border border-red-100 dark:border-red-900/50">
+                            <p class="text-[10px] font-bold text-zomato uppercase">Kitna Baki</p>
+                            <p id="dashRemainingTarget" class="text-sm sm:text-base font-black text-zomato mt-0.5">₹0</p>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Daily Avg & Net Bachat Strip -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-gray-100 dark:border-gray-800 text-xs">
+                        <div id="dashDailyAvgText" class="font-bold text-gray-700 dark:text-gray-300">
+                            Target set karne ke liye <button type="button" id="goToTargetsQuickBtn" class="text-zomato underline font-extrabold">Daily Target</button> kholein
+                        </div>
+                        <div class="bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 px-2.5 py-1 rounded-lg font-extrabold">
+                            Net Bachat: <span id="dashNetBachat">₹0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Today's Target Card & COD Floating Cash Card (2-column compact on sm+, stacked on xs) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Today's Target Card ('Aaj Ka Hisab') -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl p-3.5 shadow-sm border border-gray-200 dark:border-gray-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-zomato"></span> Aaj Ka Hisab
+                            </span>
+                            <button id="quickEditTodayTargetBtn" type="button" class="text-[11px] font-bold text-zomato bg-red-50 dark:bg-red-950/50 px-2 py-1 rounded-lg active:scale-95 transition">
+                                ✏️ Target Edit
+                            </button>
+                        </div>
+                        <div class="flex items-baseline justify-between text-xs mb-1.5">
+                            <span class="text-gray-500 dark:text-gray-400">Aaj ka Target: <strong id="dashTodayTarget" class="text-gray-900 dark:text-white text-sm">₹0</strong></span>
+                            <span class="text-gray-500 dark:text-gray-400">Hua: <strong id="dashTodayEarning" class="text-emerald-600 dark:text-emerald-400 text-sm">₹0</strong></span>
+                        </div>
+                        <div id="dashTodayStatusBox" class="mt-1 px-2.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-xs font-extrabold text-amber-800 dark:text-amber-300 text-center">
+                            Aaj ₹0 aur karna hai
+                        </div>
+                    </div>
+
+                    <!-- COD Floating Cash Card ('COD Hisab') -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl p-3.5 shadow-sm border border-gray-200 dark:border-gray-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-gray-800 dark:text-gray-200 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span> COD Hisab
+                            </span>
+                            <button id="quickCodDepositBtn" type="button" class="text-[11px] font-extrabold text-white bg-amber-500 hover:bg-amber-600 px-2.5 py-1 rounded-lg active:scale-95 transition shadow-xs">
+                                + COD Bhara
+                            </button>
+                        </div>
+                        <div class="flex items-baseline justify-between text-xs mb-1.5">
+                            <span class="text-gray-500 dark:text-gray-400">Aaya: <strong id="dashCodAaya" class="text-gray-900 dark:text-white">₹0</strong></span>
+                            <span class="text-gray-500 dark:text-gray-400">Bhara: <strong id="dashCodBhara" class="text-emerald-600 dark:text-emerald-400">₹0</strong></span>
+                        </div>
+                        <div id="dashCodPendingBox" class="mt-1 px-2.5 py-2 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-gray-700 dark:text-gray-300">Baki COD (In Hand):</span>
+                            <span id="dashCodPending" class="text-sm font-black text-zomato">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 1: AAJ KI ENTRY (DAILY ENTRY FORM)     -->
+            <!-- ========================================== -->
+            <section id="tab-entry" class="tab-panel space-y-3.5">
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-base font-extrabold flex items-center gap-2">
+                            <span class="w-2 h-5 bg-zomato rounded-full inline-block"></span>
+                            Aaj ki Entry
+                        </h2>
+                        <span id="entryEditBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300">
+                            Purani Entry Update
+                        </span>
+                    </div>
+
+                    <form id="dailyEntryForm" class="space-y-3.5">
+                        <!-- Date + Inline Target Row -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="entryDate" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Tarikh (Date)</label>
+                                <input type="date" id="entryDate" required class="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-zomato">
+                            </div>
+                            <div>
+                                <label for="entryDayTarget" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Is Din Ka Target (₹)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-extrabold text-gray-400">₹</span>
+                                    <input type="number" id="entryDayTarget" inputmode="numeric" min="0" placeholder="0" class="w-full pl-7 pr-3 py-2.5 bg-red-50/50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 rounded-xl text-sm font-extrabold text-zomato focus:outline-none focus:ring-2 focus:ring-zomato">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Off Day Toggle -->
+                        <label for="isOffDayToggle" class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-lg">🛌</span>
+                                <div>
+                                    <p class="text-sm font-bold">Aaj Chutti Thi (Off Day)</p>
+                                    <p class="text-[11px] text-gray-500 dark:text-gray-400">On karne par target & earning ₹0 hoga</p>
+                                </div>
+                            </div>
+                            <div class="relative inline-flex items-center">
+                                <input type="checkbox" id="isOffDayToggle" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-300 dark:bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-zomato"></div>
+                            </div>
+                        </label>
+
+                        <!-- Work Inputs Wrapper -->
+                        <div id="workInputsWrapper" class="space-y-3.5">
+                            <!-- Zomato Earning -->
+                            <div>
+                                <label for="zomatoEarning" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Zomato Earning (₹)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-extrabold text-gray-400">₹</span>
+                                    <input type="number" id="zomatoEarning" inputmode="numeric" min="0" placeholder="Jaise: 1200" class="w-full pl-9 pr-4 py-3 bg-white dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-700 rounded-xl text-xl font-extrabold focus:outline-none focus:border-zomato transition">
+                                </div>
+                            </div>
+
+                            <!-- Petrol Kharcha -->
+                            <div>
+                                <label for="petrolExpense" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase mb-1">Petrol Kharcha (₹)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-extrabold text-gray-400">₹</span>
+                                    <input type="number" id="petrolExpense" inputmode="numeric" min="0" placeholder="0" class="w-full pl-8 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-base font-bold focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div class="flex items-center gap-1.5 mt-1.5">
+                                    <button type="button" data-target="petrolExpense" data-add="100" class="quick-add-btn flex-1 py-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50 rounded-lg text-xs font-extrabold active:scale-95">+₹100</button>
+                                    <button type="button" data-target="petrolExpense" data-add="200" class="quick-add-btn flex-1 py-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50 rounded-lg text-xs font-extrabold active:scale-95">+₹200</button>
+                                    <button type="button" data-target="petrolExpense" data-add="300" class="quick-add-btn flex-1 py-1.5 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-900/50 rounded-lg text-xs font-extrabold active:scale-95">+₹300</button>
+                                    <button type="button" data-clear="petrolExpense" class="quick-clear-btn px-3 py-1.5 bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg text-xs font-bold active:scale-95">0</button>
+                                </div>
+                            </div>
+
+                            <!-- Khana / Other Kharcha -->
+                            <div class="p-3 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700/80 space-y-2">
+                                <label for="otherExpense" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase">Khana / Other Kharcha (₹)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-extrabold text-gray-400">₹</span>
+                                    <input type="number" id="otherExpense" inputmode="numeric" min="0" placeholder="0" class="w-full pl-8 pr-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-base font-bold focus:outline-none focus:border-amber-500">
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" data-target="otherExpense" data-add="50" class="quick-add-btn flex-1 py-1.5 bg-orange-50 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300 border border-orange-200 dark:border-orange-900/50 rounded-lg text-xs font-extrabold active:scale-95">+₹50</button>
+                                    <button type="button" data-target="otherExpense" data-add="100" class="quick-add-btn flex-1 py-1.5 bg-orange-50 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300 border border-orange-200 dark:border-orange-900/50 rounded-lg text-xs font-extrabold active:scale-95">+₹100</button>
+                                    <button type="button" data-target="otherExpense" data-add="150" class="quick-add-btn flex-1 py-1.5 bg-orange-50 dark:bg-orange-950/40 text-orange-800 dark:text-orange-300 border border-orange-200 dark:border-orange-900/50 rounded-lg text-xs font-extrabold active:scale-95">+₹150</button>
+                                    <button type="button" data-clear="otherExpense" class="quick-clear-btn px-3 py-1.5 bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 rounded-lg text-xs font-bold active:scale-95">0</button>
+                                </div>
+                                <input type="text" id="otherExpenseNote" maxlength="50" placeholder="Note: Khana, Chai, Recharge (Optional)" class="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-xs font-medium focus:outline-none focus:border-zomato">
+                            </div>
+
+                            <!-- COD Section for that day -->
+                            <div class="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/50 space-y-2">
+                                <p class="text-[11px] font-extrabold text-amber-800 dark:text-amber-300 uppercase">💵 Is Din Ka COD Hisab (Optional)</p>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div>
+                                        <label for="entryCodCollected" class="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">COD Aaya (Cash ₹)</label>
+                                        <input type="number" id="entryCodCollected" inputmode="numeric" min="0" placeholder="0" class="w-full px-3 py-2.5 bg-white dark:bg-gray-800 border border-amber-300 dark:border-amber-800 rounded-xl text-sm font-extrabold focus:outline-none focus:border-amber-500">
+                                    </div>
+                                    <div>
+                                        <label for="entryCodDeposited" class="block text-[11px] font-bold text-gray-600 dark:text-gray-400 mb-1">COD Bhara (Deposit ₹)</label>
+                                        <input type="number" id="entryCodDeposited" inputmode="numeric" min="0" placeholder="0" class="w-full px-3 py-2.5 bg-white dark:bg-gray-800 border border-emerald-300 dark:border-emerald-800 rounded-xl text-sm font-extrabold focus:outline-none focus:border-emerald-500">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Calculation Preview Box -->
+                        <div class="p-3 rounded-xl bg-gray-900 dark:bg-gray-800 text-white flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[10px] text-gray-400 uppercase font-bold">Aaj ki Net Bachat</p>
+                                <p id="liveNetPreview" class="text-base font-black text-emerald-400">₹0</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] text-gray-400 uppercase font-bold">Target Status</p>
+                                <p id="liveTargetPreview" class="text-xs font-extrabold text-amber-300">Target: ₹0</p>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full py-3.5 bg-zomato hover:bg-zomato-dark active:scale-[0.98] text-white font-extrabold text-base rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span id="saveEntryBtnText">Save Entry</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 2: DAILY TARGET PLANNER                -->
+            <!-- ========================================== -->
+            <section id="tab-targets" class="tab-panel hidden space-y-3.5">
+                <!-- Sticky Summary Bar for Monthly Total -->
+                <div class="bg-gray-900 dark:bg-gray-800 text-white rounded-2xl p-3.5 shadow-md sticky top-[132px] z-20 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-gray-400 uppercase">Auto Monthly Total Target</p>
+                        <p id="plannerTotalTarget" class="text-xl font-black text-emerald-400">₹0</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold text-gray-400 uppercase">Working Days</p>
+                        <p id="plannerWorkingDays" class="text-base font-extrabold text-white">0 Din</p>
+                    </div>
+                </div>
+
+                <!-- Quick Fill Helper -->
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-sm font-extrabold">⚡ 2-Second Quick Fill Helper</h3>
+                        <span class="text-[10px] font-bold text-gray-500 dark:text-gray-400">Baad me alag edit karein</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 mb-2.5">
+                        <div>
+                            <label for="quickMonThu" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Mon–Thu Target (₹)</label>
+                            <input type="number" id="quickMonThu" inputmode="numeric" min="0" value="1000" class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold">
+                        </div>
+                        <div>
+                            <label for="quickFriSun" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Fri–Sun Target (₹)</label>
+                            <input type="number" id="quickFriSun" inputmode="numeric" min="0" value="1400" class="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold">
+                        </div>
+                    </div>
+                    <button id="applyQuickTargetsBtn" type="button" class="w-full py-2.5 bg-zomato hover:bg-zomato-dark active:scale-95 text-white font-extrabold text-xs rounded-xl transition">
+                        Poore Mahine Par Apply Karein
+                    </button>
+                </div>
+
+                <!-- Day-by-Day Editable Target List -->
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <h3 class="text-sm font-extrabold mb-3">Har Din Ka Alag Target (Zomato App Se)</h3>
+                    <div id="dailyTargetList" class="space-y-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 3: COD KHATA (DEDICATED COD LEDGER)    -->
+            <!-- ========================================== -->
+            <section id="tab-cod" class="tab-panel hidden space-y-3.5">
+                <!-- COD Summary Cards -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl p-3 shadow-sm border border-gray-200 dark:border-gray-800">
+                        <p class="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase">Total COD Aaya</p>
+                        <p id="codTabAaya" class="text-base font-black text-gray-900 dark:text-white mt-0.5">₹0</p>
+                    </div>
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl p-3 shadow-sm border border-gray-200 dark:border-gray-800">
+                        <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">Total Bhara</p>
+                        <p id="codTabBhara" class="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">₹0</p>
+                    </div>
+                    <div class="bg-red-50 dark:bg-red-950/40 rounded-2xl p-3 shadow-sm border border-red-200 dark:border-red-900/50">
+                        <p class="text-[10px] font-bold text-zomato uppercase">Baki COD</p>
+                        <p id="codTabPending" class="text-base font-black text-zomato mt-0.5">₹0</p>
+                    </div>
+                </div>
+
+                <!-- Quick COD Deposit Entry Form -->
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <h3 class="text-sm font-extrabold mb-3 flex items-center gap-2">
+                        <span class="w-2 h-4 bg-emerald-500 rounded-full inline-block"></span>
+                        COD Deposit Entry (Zomato Me Bhara)
+                    </h3>
+                    <form id="codDepositForm" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="codDepositDate" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Tarikh</label>
+                                <input type="date" id="codDepositDate" required class="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-bold">
+                            </div>
+                            <div>
+                                <label for="codDepositAmount" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Amount (₹)</label>
+                                <input type="number" id="codDepositAmount" inputmode="numeric" min="1" required placeholder="Jaise: 1500" class="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="codDepositNote" class="block text-[11px] font-bold text-gray-500 dark:text-gray-400 mb-1">Mode / Note (UPI, Airtel, Cash)</label>
+                            <input type="text" id="codDepositNote" maxlength="40" placeholder="Jaise: UPI se Zomato me bhara" class="w-full px-3 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-medium">
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-sm transition">
+                            + COD Deposit Save Karein
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Chronological COD Ledger -->
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold">COD Ledger (Poora Hisab)</h3>
+                        <span id="codLedgerCount" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">0 Entries</span>
+                    </div>
+                    <div id="codLedgerList" class="space-y-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- TAB 4: HISTORY & REPORT                    -->
+            <!-- ========================================== -->
+            <section id="tab-history" class="tab-panel hidden space-y-3.5">
+                <!-- Monthly Expense Breakdown -->
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <h3 class="text-sm font-extrabold mb-3">📊 Mahine Ka Poora Hisab</h3>
+                    <div class="grid grid-cols-2 gap-2.5 text-sm">
+                        <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800/70">
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 font-bold">Total Earning</p>
+                            <p id="repTotalEarning" class="text-base font-black mt-0.5">₹0</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30">
+                            <p class="text-[11px] text-amber-700 dark:text-amber-400 font-bold">Total Petrol</p>
+                            <p id="repTotalPetrol" class="text-base font-black text-amber-700 dark:text-amber-400 mt-0.5">₹0</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-orange-50 dark:bg-orange-950/30">
+                            <p class="text-[11px] text-orange-700 dark:text-orange-400 font-bold">Khana / Other</p>
+                            <p id="repTotalOther" class="text-base font-black text-orange-700 dark:text-orange-400 mt-0.5">₹0</p>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40">
+                            <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">Asli Net Bachat</p>
+                            <p id="repNetBachat" class="text-base font-black text-emerald-700 dark:text-emerald-400 mt-0.5">₹0</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons: WhatsApp Copy, Backup, Restore -->
+                    <div class="mt-3.5 space-y-2">
+                        <button id="copyWhatsappBtn" type="button" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <span>📋</span> WhatsApp Report Copy Karein
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="exportBackupBtn" type="button" class="py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 font-bold text-xs rounded-xl transition">
+                                💾 Backup Download
+                            </button>
+                            <label class="py-2.5 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-200 font-bold text-xs rounded-xl transition text-center cursor-pointer">
+                                📥 Restore Backup
+                                <input type="file" id="importBackupInput" accept=".json" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day-by-Day History List -->
+                <div class="bg-white dark:bg-gray-900 rounded-2xl p-4 shadow-sm border border-gray-200 dark:border-gray-800">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold">Roz Ka Hisab (Day-by-Day)</h3>
+                        <span id="historyCountBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">0 Din</span>
+                    </div>
+                    <div id="historyList" class="space-y-2.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Sticky Mobile Bottom 4-Tab Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 z-40 px-2 py-1.5 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
+        <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+            <button type="button" data-tab="entry" class="nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold transition">
+                <span class="text-lg leading-none">📝</span>
+                <span>Aaj ki Entry</span>
+            </button>
+            <button type="button" data-tab="targets" class="nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold transition">
+                <span class="text-lg leading-none">🎯</span>
+                <span>Daily Target</span>
+            </button>
+            <button type="button" data-tab="cod" class="nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold transition">
+                <span class="text-lg leading-none">💵</span>
+                <span>COD Khata</span>
+            </button>
+            <button type="button" data-tab="history" class="nav-btn py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-extrabold transition">
+                <span class="text-lg leading-none">📊</span>
+                <span>History</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-900 w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-gray-200 dark:border-gray-800">
+            <h3 id="confirmTitle" class="text-base font-extrabold mb-1.5">Confirm Karein</h3>
+            <p id="confirmMessage" class="text-sm text-gray-600 dark:text-gray-400 mb-5">Kya aap sach me ye delete karna chahte hain?</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="confirmCancelBtn" type="button" class="py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 font-bold text-sm rounded-xl">Nahi</button>
+                <button id="confirmOkBtn" type="button" class="py-2.5 bg-zomato text-white font-bold text-sm rounded-xl">Haan, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Edit Today's Target Modal -->
+    <div id="quickTargetModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-900 w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-gray-200 dark:border-gray-800">
+            <h3 class="text-base font-extrabold mb-1">Aaj Ka Target Set Karein</h3>
+            <p id="quickTargetDateLabel" class="text-xs text-gray-500 dark:text-gray-400 mb-3">Aaj ke liye</p>
+            <form id="quickTargetForm" class="space-y-3">
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-lg font-extrabold text-gray-400">₹</span>
+                    <input type="number" id="quickTargetInput" inputmode="numeric" min="0" required class="w-full pl-9 pr-4 py-3 bg-gray-50 dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-700 rounded-xl text-xl font-extrabold focus:outline-none focus:border-zomato">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="quickTargetCancelBtn" type="button" class="py-2.5 bg-gray-100 dark:bg-gray-800 font-bold text-sm rounded-xl">Cancel</button>
+                    <button type="submit" class="py-2.5 bg-zomato text-white font-extrabold text-sm rounded-xl">Save Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs sm:text-sm font-extrabold shadow-xl whitespace-nowrap">
+        Saved!
+    </div>
+
+    <script>
+        /**
+         * Zomato Rider Pro Tracker - Core Logic
+         * Offline-first, localStorage persistence keyed by YYYY-MM.
+         */
+        (function () {
+            'use strict';
+
+            const STORAGE_PREFIX = 'zomato_rider_pro_v2_';
+            const THEME_KEY = 'zomato_rider_pro_theme';
+            const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+            // --- Formatting & Date Helpers ---
+            function formatINR(num) {
+                const rounded = Math.round(Number(num) || 0);
+                const isNeg = rounded < 0;
+                return (isNeg ? '-₹' : '₹') + Math.abs(rounded).toLocaleString('en-IN');
+            }
+
+            function getTodayStr() {
+                const d = new Date();
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+
+            function getMonthKeyFromDate(d) {
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            }
+
+            function getDaysInMonth(monthKey) {
+                const [y, m] = monthKey.split('-').map(Number);
+                return new Date(y, m, 0).getDate();
+            }
+
+            function formatMonthLabel(monthKey) {
+                const [y, m] = monthKey.split('-').map(Number);
+                return `${MONTH_NAMES[m - 1]} ${y}`;
+            }
+
+            function formatDisplayDate(dateStr) {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                const dateObj = new Date(y, m - 1, d);
+                return `${String(d).padStart(2, '0')} ${SHORT_MONTHS[m - 1]} (${SHORT_DAYS[dateObj.getDay()]})`;
+            }
+
+            // --- State ---
+            let currentMonthKey = getMonthKeyFromDate(new Date());
+            let activeTab = 'entry';
+            let monthData = null;
+            let confirmCallback = null;
+            let toastTimer = null;
+
+            function getDefaultMonthData() {
+                return {
+                    dailyTargets: {}, // { "YYYY-MM-DD": number }
+                    entries: {},      // { "YYYY-MM-DD": { date, isOffDay, earning, petrol, otherExpense, otherNote, codCollected, codDeposited } }
+                    codDeposits: []   // [ { id, date, amount, note } ]
+                };
+            }
+
+            function loadMonthData(monthKey) {
+                try {
+                    const raw = localStorage.getItem(STORAGE_PREFIX + monthKey);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        return {
+                            dailyTargets: parsed.dailyTargets && typeof parsed.dailyTargets === 'object' ? parsed.dailyTargets : {},
+                            entries: parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {},
+                            codDeposits: Array.isArray(parsed.codDeposits) ? parsed.codDeposits : []
+                        };
+                    }
+                } catch (err) {
+                    console.error('Error loading month data:', err);
+                }
+                return getDefaultMonthData();
+            }
+
+            function saveMonthData() {
+                try {
+                    localStorage.setItem(STORAGE_PREFIX + currentMonthKey, JSON.stringify(monthData));
+                } catch (err) {
+                    console.error('Error saving data:', err);
+                    showToast('Storage full hai, save nahi hua!', true);
+                }
+            }
+
+            // --- Theme Management ---
+            function applyTheme(theme) {
+                const html = document.documentElement;
+                const icon = document.getElementById('themeIcon');
+                const text = document.getElementById('themeText');
+                if (theme === 'dark') {
+                    html.classList.add('dark');
+                    icon.textContent = '☀️';
+                    text.textContent = 'Light';
+                } else {
+                    html.classList.remove('dark');
+                    icon.textContent = '🌙';
+                    text.textContent = 'Night';
+                }
+                localStorage.setItem(THEME_KEY, theme);
+            }
+
+            document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                const isDark = document.documentElement.classList.contains('dark');
+                applyTheme(isDark ? 'light' : 'dark');
+            });
+
+            // --- Toast & Confirm Modal ---
+            const toastEl = document.getElementById('toast');
+            function showToast(msg, isError = false) {
+                if (toastTimer) clearTimeout(toastTimer);
+                toastEl.textContent = msg;
+                toastEl.className = `fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold shadow-xl whitespace-nowrap toast-animate ${isError ? 'bg-zomato text-white' : 'bg-gray-900 dark:bg-white text-white dark:text-gray-900'}`;
+                toastEl.classList.remove('hidden');
+                toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2500);
+            }
+
+            const confirmModal = document.getElementById('confirmModal');
+            function openConfirmModal(title, message, okLabel, onConfirm) {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMessage').textContent = message;
+                document.getElementById('confirmOkBtn').textContent = okLabel || 'Haan, Delete';
+                confirmCallback = onConfirm;
+                confirmModal.classList.remove('hidden');
+                confirmModal.classList.add('flex');
+            }
+            function closeConfirmModal() {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+                confirmCallback = null;
+            }
+            document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+            document.getElementById('confirmOkBtn').addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                closeConfirmModal();
+            });
+
+            // --- Tab Switching ---
+            function switchTab(tabName) {
+                activeTab = tabName;
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+                const targetPanel = document.getElementById(`tab-${tabName}`);
+                if (targetPanel) targetPanel.classList.remove('hidden');
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const isActive = btn.dataset.tab === tabName;
+                    if (isActive) {
+                        btn.classList.add('bg-zomato', 'text-white', 'shadow-sm');
+                        btn.classList.remove('text-gray-500', 'dark:text-gray-400', 'bg-white', 'dark:bg-gray-900');
+                    } else {
+                        btn.classList.remove('bg-zomato', 'text-white', 'shadow-sm');
+                        btn.classList.add('text-gray-500', 'dark:text-gray-400');
+                    }
+                });
+
+                // Refresh tab-specific views
+                if (tabName === 'targets') renderDailyTargetPlanner();
+                if (tabName === 'cod') renderCodKhata();
+                if (tabName === 'history') renderHistoryTab();
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // --- Core Stats Calculation ---
+            function calculateStats() {
+                const daysCount = getDaysInMonth(currentMonthKey);
+                let monthlyTarget = 0;
+                let workingDaysCount = 0;
+
+                for (let d = 1; d <= daysCount; d++) {
+                    const dateStr = `${currentMonthKey}-${String(d).padStart(2, '0')}`;
+                    const t = Math.max(0, Number(monthData.dailyTargets[dateStr]) || 0);
+                    monthlyTarget += t;
+                    if (t > 0) workingDaysCount++;
+                }
+
+                let totalEarning = 0;
+                let totalPetrol = 0;
+                let totalOther = 0;
+                let totalCodAaya = 0;
+                let totalCodBharaFromEntries = 0;
+
+                Object.values(monthData.entries).forEach(e => {
+                    if (!e.isOffDay) {
+                        totalEarning += Number(e.earning) || 0;
+                        totalPetrol += Number(e.petrol) || 0;
+                        totalOther += Number(e.otherExpense) || 0;
+                        totalCodAaya += Number(e.codCollected) || 0;
+                        totalCodBharaFromEntries += Number(e.codDeposited) || 0;
+                    }
+                });
+
+                let totalCodBharaFromLedger = 0;
+                monthData.codDeposits.forEach(dep => {
+                    totalCodBharaFromLedger += Number(dep.amount) || 0;
+                });
+
+                const totalCodBhara = totalCodBharaFromEntries + totalCodBharaFromLedger;
+                const codPending = totalCodAaya - totalCodBhara;
+                const netBachat = totalEarning - totalPetrol - totalOther;
+                const remainingTarget = Math.max(0, monthlyTarget - totalEarning);
+                const percent = monthlyTarget > 0 ? Math.min(100, Math.round((totalEarning / monthlyTarget) * 100)) : 0;
+
+                // Remaining days with target > 0 from today onwards (or all remaining days)
+                const todayStr = getTodayStr();
+                const todayMonth = todayStr.slice(0, 7);
+                let remainingTargetDays = 0;
+
+                if (currentMonthKey === todayMonth) {
+                    const todayDay = Number(todayStr.slice(8, 10));
+                    for (let d = todayDay; d <= daysCount; d++) {
+                        const ds = `${currentMonthKey}-${String(d).padStart(2, '0')}`;
+                        const hasEntry = Boolean(monthData.entries[ds]);
+                        const t = Number(monthData.dailyTargets[ds]) || 0;
+                        if (d === todayDay && hasEntry) continue;
+                        if (t > 0 || !hasEntry) remainingTargetDays++;
+                    }
+                } else if (currentMonthKey > todayMonth) {
+                    remainingTargetDays = workingDaysCount || daysCount;
+                }
+
+                const requiredDailyAvg = (remainingTarget > 0 && remainingTargetDays > 0)
+                    ? Math.ceil(remainingTarget / remainingTargetDays)
+                    : 0;
+
+                // Today's specific stats (or 1st of selected month if viewing another month)
+                const focusDate = todayStr.startsWith(currentMonthKey) ? todayStr : `${currentMonthKey}-01`;
+                const focusTarget = Math.max(0, Number(monthData.dailyTargets[focusDate]) || 0);
+                const focusEntry = monthData.entries[focusDate];
+                const focusEarning = (focusEntry && !focusEntry.isOffDay) ? (Number(focusEntry.earning) || 0) : 0;
+
+                return {
+                    daysCount,
+                    monthlyTarget,
+                    workingDaysCount,
+                    totalEarning,
+                    totalPetrol,
+                    totalOther,
+                    netBachat,
+                    remainingTarget,
+                    percent,
+                    remainingTargetDays,
+                    requiredDailyAvg,
+                    totalCodAaya,
+                    totalCodBhara,
+                    codPending,
+                    focusDate,
+                    focusTarget,
+                    focusEarning
+                };
+            }
+
+            // --- Render Top Dashboard ---
+            function renderDashboard() {
+                document.getElementById('currentMonthLabel').textContent = formatMonthLabel(currentMonthKey);
+                document.getElementById('monthPickerInput').value = currentMonthKey;
+
+                const s = calculateStats();
+
+                // Monthly Progress Card
+                document.getElementById('dashPercent').textContent = `${s.percent}%`;
+                const bar = document.getElementById('dashProgressBar');
+                bar.style.width = `${s.percent}%`;
+                bar.className = `h-full rounded-full transition-all duration-500 ${s.monthlyTarget > 0 && s.remainingTarget === 0 ? 'bg-emerald-500' : 'bg-zomato'}`;
+
+                document.getElementById('dashMonthlyTarget').textContent = formatINR(s.monthlyTarget);
+                document.getElementById('dashTotalEarning').textContent = formatINR(s.totalEarning);
+                document.getElementById('dashRemainingTarget').textContent = formatINR(s.remainingTarget);
+                document.getElementById('dashNetBachat').textContent = formatINR(s.netBachat);
+
+                const avgEl = document.getElementById('dashDailyAvgText');
+                if (s.monthlyTarget === 0) {
+                    avgEl.innerHTML = `Target set karne ke liye <button type="button" id="goToTargetsQuickBtn" class="text-zomato underline font-extrabold">Daily Target</button> kholein`;
+                    const btn = document.getElementById('goToTargetsQuickBtn');
+                    if (btn) btn.addEventListener('click', () => switchTab('targets'));
+                } else if (s.remainingTarget === 0) {
+                    avgEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-extrabold">🎉 Monthly Target Poora Ho Gaya!</span>`;
+                } else if (s.remainingTargetDays > 0) {
+                    avgEl.innerHTML = `Ab roz avg <span class="text-zomato font-extrabold">${formatINR(s.requiredDailyAvg)}</span> (${s.remainingTargetDays} din baki)`;
+                } else {
+                    avgEl.innerHTML = `<span class="text-amber-600 font-bold">Mahina khatam — ${formatINR(s.remainingTarget)} baki</span>`;
+                }
+
+                // Today's Target Card
+                document.getElementById('dashTodayTarget').textContent = formatINR(s.focusTarget);
+                document.getElementById('dashTodayEarning').textContent = formatINR(s.focusEarning);
+                const todayBox = document.getElementById('dashTodayStatusBox');
+                const diff = s.focusEarning - s.focusTarget;
+
+                if (s.focusTarget === 0 && s.focusEarning === 0) {
+                    todayBox.className = 'mt-1 px-2.5 py-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-xs font-bold text-gray-600 dark:text-gray-400 text-center';
+                    todayBox.textContent = 'Aaj ka target set nahi hai';
+                } else if (diff >= 0) {
+                    todayBox.className = 'mt-1 px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/50 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 text-center';
+                    todayBox.textContent = diff > 0 ? `🎉 Target Hit! (+${formatINR(diff)} Extra)` : '✅ Aaj Ka Target Poora!';
+                } else {
+                    todayBox.className = 'mt-1 px-2.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50 text-xs font-extrabold text-amber-800 dark:text-amber-300 text-center';
+                    todayBox.textContent = `Aaj ${formatINR(Math.abs(diff))} aur karna hai`;
+                }
+
+                // COD Card
+                document.getElementById('dashCodAaya').textContent = formatINR(s.totalCodAaya);
+                document.getElementById('dashCodBhara').textContent = formatINR(s.totalCodBhara);
+                const pendingEl = document.getElementById('dashCodPending');
+                pendingEl.textContent = formatINR(s.codPending);
+                pendingEl.className = `text-sm font-black ${s.codPending > 0 ? 'text-zomato' : 'text-emerald-600 dark:text-emerald-400'}`;
+            }
+
+            // --- TAB 1: DAILY ENTRY LOGIC ---
+            const entryDateInput = document.getElementById('entryDate');
+            const entryDayTargetInput = document.getElementById('entryDayTarget');
+            const isOffDayToggle = document.getElementById('isOffDayToggle');
+            const workInputsWrapper = document.getElementById('workInputsWrapper');
+            const zomatoEarningInput = document.getElementById('zomatoEarning');
+            const petrolExpenseInput = document.getElementById('petrolExpense');
+            const otherExpenseInput = document.getElementById('otherExpense');
+            const otherExpenseNoteInput = document.getElementById('otherExpenseNote');
+            const entryCodCollectedInput = document.getElementById('entryCodCollected');
+            const entryCodDepositedInput = document.getElementById('entryCodDeposited');
+
+            function updateLivePreview() {
+                if (isOffDayToggle.checked) {
+                    document.getElementById('liveNetPreview').textContent = '₹0 (Off Day)';
+                    document.getElementById('liveTargetPreview').textContent = 'Chutti Mark Hogi';
+                    return;
+                }
+                const earn = Number(zomatoEarningInput.value) || 0;
+                const pet = Number(petrolExpenseInput.value) || 0;
+                const oth = Number(otherExpenseInput.value) || 0;
+                const tgt = Number(entryDayTargetInput.value) || 0;
+                const net = earn - pet - oth;
+
+                document.getElementById('liveNetPreview').textContent = formatINR(net);
+                const diff = earn - tgt;
+                const statusEl = document.getElementById('liveTargetPreview');
+                if (tgt === 0) {
+                    statusEl.textContent = 'Target Set Nahi Hai';
+                    statusEl.className = 'text-xs font-extrabold text-gray-400';
+                } else if (diff >= 0) {
+                    statusEl.textContent = diff > 0 ? `Target Hit (+${formatINR(diff)})` : 'Target Poora! ✓';
+                    statusEl.className = 'text-xs font-extrabold text-emerald-400';
+                } else {
+                    statusEl.textContent = `${formatINR(Math.abs(diff))} Baki Hai`;
+                    statusEl.className = 'text-xs font-extrabold text-amber-300';
+                }
+            }
+
+            function setOffDayUI(isOff) {
+                isOffDayToggle.checked = isOff;
+                if (isOff) {
+                    workInputsWrapper.classList.add('opacity-40', 'pointer-events-none');
+                } else {
+                    workInputsWrapper.classList.remove('opacity-40', 'pointer-events-none');
+                }
+                updateLivePreview();
+            }
+
+            function loadDateIntoEntryForm(dateStr) {
+                entryDateInput.value = dateStr;
+                entryDayTargetInput.value = monthData.dailyTargets[dateStr] || '';
+                const existing = monthData.entries[dateStr];
+                if (existing) {
+                    document.getElementById('entryEditBadge').classList.remove('hidden');
+                    document.getElementById('saveEntryBtnText').textContent = 'Entry Update Karein';
+                    if (existing.isOffDay) {
+                        zomatoEarningInput.value = '';
+                        petrolExpenseInput.value = '';
+                        otherExpenseInput.value = '';
+                        otherExpenseNoteInput.value = '';
+                        entryCodCollectedInput.value = '';
+                        entryCodDepositedInput.value = '';
+                        setOffDayUI(true);
+                    } else {
+                        setOffDayUI(false);
+                        zomatoEarningInput.value = existing.earning || '';
+                        petrolExpenseInput.value = existing.petrol || '';
+                        otherExpenseInput.value = existing.otherExpense || '';
+                        otherExpenseNoteInput.value = existing.otherNote || '';
+                        entryCodCollectedInput.value = existing.codCollected || '';
+                        entryCodDepositedInput.value = existing.codDeposited || '';
+                    }
+                } else {
+                    document.getElementById('entryEditBadge').classList.add('hidden');
+                    document.getElementById('saveEntryBtnText').textContent = 'Save Entry';
+                    setOffDayUI(false);
+                    zomatoEarningInput.value = '';
+                    petrolExpenseInput.value = '';
+                    otherExpenseInput.value = '';
+                    otherExpenseNoteInput.value = '';
+                    entryCodCollectedInput.value = '';
+                    entryCodDepositedInput.value = '';
+                }
+                updateLivePreview();
+            }
+
+            // Live input listeners
+            [entryDayTargetInput, zomatoEarningInput, petrolExpenseInput, otherExpenseInput].forEach(el => {
+                el.addEventListener('input', updateLivePreview);
+            });
+            isOffDayToggle.addEventListener('change', (e) => setOffDayUI(e.target.checked));
+
+            // Quick-add chips
+            document.querySelectorAll('.quick-add-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const input = document.getElementById(btn.dataset.target);
+                    const add = Number(btn.dataset.add) || 0;
+                    input.value = (Number(input.value) || 0) + add;
+                    updateLivePreview();
+                });
+            });
+            document.querySelectorAll('.quick-clear-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById(btn.dataset.clear).value = '';
+                    updateLivePreview();
+                });
+            });
+
+            entryDateInput.addEventListener('change', (e) => {
+                const picked = e.target.value;
+                if (!picked) return;
+                const pickedMonth = picked.slice(0, 7);
+                if (pickedMonth !== currentMonthKey) {
+                    switchMonth(pickedMonth, picked);
+                } else {
+                    loadDateIntoEntryForm(picked);
+                }
+            });
+
+            // Save Daily Entry
+            document.getElementById('dailyEntryForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const dateStr = entryDateInput.value;
+                if (!dateStr) return showToast('Tarikh chunein!', true);
+
+                const isOff = isOffDayToggle.checked;
+                if (isOff) {
+                    monthData.dailyTargets[dateStr] = 0;
+                    monthData.entries[dateStr] = {
+                        date: dateStr,
+                        isOffDay: true,
+                        earning: 0,
+                        petrol: 0,
+                        otherExpense: 0,
+                        otherNote: '',
+                        codCollected: 0,
+                        codDeposited: 0
+                    };
+                } else {
+                    const dayTarget = Math.max(0, Math.round(Number(entryDayTargetInput.value) || 0));
+                    monthData.dailyTargets[dateStr] = dayTarget;
+                    monthData.entries[dateStr] = {
+                        date: dateStr,
+                        isOffDay: false,
+                        earning: Math.max(0, Math.round(Number(zomatoEarningInput.value) || 0)),
+                        petrol: Math.max(0, Math.round(Number(petrolExpenseInput.value) || 0)),
+                        otherExpense: Math.max(0, Math.round(Number(otherExpenseInput.value) || 0)),
+                        otherNote: otherExpenseNoteInput.value.trim(),
+                        codCollected: Math.max(0, Math.round(Number(entryCodCollectedInput.value) || 0)),
+                        codDeposited: Math.max(0, Math.round(Number(entryCodDepositedInput.value) || 0))
+                    };
+                }
+
+                saveMonthData();
+                renderDashboard();
+                loadDateIntoEntryForm(dateStr);
+                showToast('Entry save ho gayi! ✓');
+            });
+
+            // --- TAB 2: DAILY TARGET PLANNER ---
+            function renderDailyTargetPlanner() {
+                const s = calculateStats();
+                document.getElementById('plannerTotalTarget').textContent = formatINR(s.monthlyTarget);
+                document.getElementById('plannerWorkingDays').textContent = `${s.workingDaysCount} Din`;
+
+                const listEl = document.getElementById('dailyTargetList');
+                const todayStr = getTodayStr();
+                let html = '';
+
+                for (let d = 1; d <= s.daysCount; d++) {
+                    const dateStr = `${currentMonthKey}-${String(d).padStart(2, '0')}`;
+                    const targetVal = monthData.dailyTargets[dateStr] || 0;
+                    const entry = monthData.entries[dateStr];
+                    const isToday = dateStr === todayStr;
+
+                    let badgeHtml = '';
+                    if (entry) {
+                        if (entry.isOffDay) {
+                            badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">Off</span>`;
+                        } else {
+                            const hit = entry.earning >= targetVal && targetVal > 0;
+                            badgeHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${hit ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300'}">Hua: ${formatINR(entry.earning)}</span>`;
+                        }
+                    }
+
+                    html += `
+                        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${isToday ? 'border-zomato bg-red-50/40 dark:bg-red-950/20' : 'border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40'}">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-extrabold">${formatDisplayDate(dateStr)}</span>
+                                    ${isToday ? '<span class="text-[9px] font-black uppercase bg-zomato text-white px-1.5 py-0.5 rounded">Aaj</span>' : ''}
+                                </div>
+                                <div class="mt-0.5">${badgeHtml}</div>
+                            </div>
+                            <div class="relative w-28 shrink-0">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-extrabold text-gray-400">₹</span>
+                                <input type="number" inputmode="numeric" min="0" data-target-date="${dateStr}" value="${targetVal || ''}" placeholder="0" class="daily-target-input w-full pl-6 pr-2.5 py-2 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-xl text-sm font-extrabold text-right focus:outline-none focus:border-zomato">
+                            </div>
+                        </div>
+                    `;
+                }
+                listEl.innerHTML = html;
+            }
+
+            // Real-time update when editing any individual day's target
+            document.getElementById('dailyTargetList').addEventListener('input', (e) => {
+                if (e.target.classList.contains('daily-target-input')) {
+                    const ds = e.target.dataset.targetDate;
+                    monthData.dailyTargets[ds] = Math.max(0, Math.round(Number(e.target.value) || 0));
+                    saveMonthData();
+                    const s = calculateStats();
+                    document.getElementById('plannerTotalTarget').textContent = formatINR(s.monthlyTarget);
+                    document.getElementById('plannerWorkingDays').textContent = `${s.workingDaysCount} Din`;
+                    renderDashboard();
+                }
+            });
+
+            // Quick Fill Helper (Mon-Thu & Fri-Sun)
+            document.getElementById('applyQuickTargetsBtn').addEventListener('click', () => {
+                const monThu = Math.max(0, Math.round(Number(document.getElementById('quickMonThu').value) || 0));
+                const friSun = Math.max(0, Math.round(Number(document.getElementById('quickFriSun').value) || 0));
+                const daysCount = getDaysInMonth(currentMonthKey);
+
+                for (let d = 1; d <= daysCount; d++) {
+                    const dateStr = `${currentMonthKey}-${String(d).padStart(2, '0')}`;
+                    const [y, m, day] = dateStr.split('-').map(Number);
+                    const dow = new Date(y, m - 1, day).getDay(); // 0=Sun, 5=Fri, 6=Sat
+                    const isWeekend = (dow === 0 || dow === 5 || dow === 6);
+                    monthData.dailyTargets[dateStr] = isWeekend ? friSun : monThu;
+                }
+                saveMonthData();
+                renderDailyTargetPlanner();
+                renderDashboard();
+                loadDateIntoEntryForm(entryDateInput.value);
+                showToast('Poore mahine ka target set ho gaya! 🎯');
+            });
+
+            // --- TAB 3: COD KHATA ---
+            function renderCodKhata() {
+                const s = calculateStats();
+                document.getElementById('codTabAaya').textContent = formatINR(s.totalCodAaya);
+                document.getElementById('codTabBhara').textContent = formatINR(s.totalCodBhara);
+                document.getElementById('codTabPending').textContent = formatINR(s.codPending);
+
+                // Build unified chronological ledger
+                const items = [];
+                Object.values(monthData.entries).forEach(e => {
+                    if (!e.isOffDay && e.codCollected > 0) {
+                        items.push({ type: 'collected', date: e.date, amount: e.codCollected, note: 'Daily Entry se COD Aaya', deletable: false });
+                    }
+                    if (!e.isOffDay && e.codDeposited > 0) {
+                        items.push({ type: 'deposited', date: e.date, amount: e.codDeposited, note: 'Daily Entry me COD Bhara', deletable: false });
+                    }
+                });
+                monthData.codDeposits.forEach(dep => {
+                    items.push({ type: 'deposited', id: dep.id, date: dep.date, amount: dep.amount, note: dep.note || 'COD Deposit', deletable: true });
+                });
+
+                // Sort ascending to compute running balance, then reverse for display
+                items.sort((a, b) => a.date.localeCompare(b.date));
+                let running = 0;
+                items.forEach(it => {
+                    running += (it.type === 'collected' ? it.amount : -it.amount);
+                    it.balanceAfter = running;
+                });
+                items.reverse();
+
+                document.getElementById('codLedgerCount').textContent = `${items.length} Entries`;
+                const listEl = document.getElementById('codLedgerList');
+
+                if (items.length === 0) {
+                    listEl.innerHTML = `<p class="text-center text-xs text-gray-500 py-6">Abhi koi COD entry nahi hai.</p>`;
+                    return;
+                }
+
+                listEl.innerHTML = items.map(it => `
+                    <div class="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold">${formatDisplayDate(it.date)}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${it.type === 'collected' ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300' : 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300'}">
+                                    ${it.type === 'collected' ? '+ COD Aaya' : '- COD Bhara'}
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5 truncate">${it.note}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="text-right">
+                                <p class="text-sm font-black ${it.type === 'collected' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                                    ${it.type === 'collected' ? '+' : '-'}${formatINR(it.amount)}
+                                </p>
+                                <p class="text-[10px] font-bold text-gray-400">Bal: ${formatINR(it.balanceAfter)}</p>
+                            </div>
+                            ${it.deletable ? `
+                                <button type="button" data-del-cod="${it.id}" class="del-cod-btn w-8 h-8 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-400 hover:text-zomato flex items-center justify-center">
+                                    🗑️
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('codDepositForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const dateStr = document.getElementById('codDepositDate').value;
+                const amount = Math.round(Number(document.getElementById('codDepositAmount').value) || 0);
+                const note = document.getElementById('codDepositNote').value.trim();
+
+                if (!dateStr || amount <= 0) return showToast('Sahi tarikh aur amount daalein!', true);
+
+                monthData.codDeposits.push({
+                    id: 'cod_' + Date.now(),
+                    date: dateStr,
+                    amount,
+                    note: note || 'Zomato COD Deposit'
+                });
+                saveMonthData();
+                document.getElementById('codDepositAmount').value = '';
+                document.getElementById('codDepositNote').value = '';
+                renderDashboard();
+                renderCodKhata();
+                showToast('COD Deposit save ho gaya! 💵');
+            });
+
+            document.getElementById('codLedgerList').addEventListener('click', (e) => {
+                const btn = e.target.closest('.del-cod-btn');
+                if (!btn) return;
+                const id = btn.dataset.delCod;
+                openConfirmModal('COD Deposit Delete Karein?', 'Kya aap ye COD deposit entry hatana chahte hain?', 'Haan, Delete', () => {
+                    monthData.codDeposits = monthData.codDeposits.filter(d => d.id !== id);
+                    saveMonthData();
+                    renderDashboard();
+                    renderCodKhata();
+                    showToast('COD entry delete ho gayi');
+                });
+            });
+
+            // --- TAB 4: HISTORY & REPORT ---
+            function renderHistoryTab() {
+                const s = calculateStats();
+                document.getElementById('repTotalEarning').textContent = formatINR(s.totalEarning);
+                document.getElementById('repTotalPetrol').textContent = formatINR(s.totalPetrol);
+                document.getElementById('repTotalOther').textContent = formatINR(s.totalOther);
+                document.getElementById('repNetBachat').textContent = formatINR(s.netBachat);
+
+                const entriesArr = Object.values(monthData.entries).sort((a, b) => b.date.localeCompare(a.date));
+                document.getElementById('historyCountBadge').textContent = `${entriesArr.length} Din`;
+                const listEl = document.getElementById('historyList');
+
+                if (entriesArr.length === 0) {
+                    listEl.innerHTML = `<p class="text-center text-xs text-gray-500 py-8">Is mahine me abhi koi entry nahi hai.</p>`;
+                    return;
+                }
+
+                listEl.innerHTML = entriesArr.map(e => {
+                    const tgt = Number(monthData.dailyTargets[e.date]) || 0;
+                    const diff = e.earning - tgt;
+                    const net = e.earning - e.petrol - e.otherExpense;
+
+                    return `
+                        <div class="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-800/40 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-extrabold">${formatDisplayDate(e.date)}</span>
+                                    ${e.isOffDay
+                                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300">Chutti (Off)</span>`
+                                        : `<span class="text-[10px] font-bold px-2 py-0.5 rounded ${diff >= 0 ? 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300' : 'bg-red-100 dark:bg-red-900/40 text-zomato'}">
+                                            ${diff >= 0 ? '+' : ''}${formatINR(diff)} vs Tgt
+                                           </span>`
+                                    }
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" data-edit-date="${e.date}" class="hist-edit-btn px-2.5 py-1 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs font-bold">✏️</button>
+                                    <button type="button" data-del-date="${e.date}" class="hist-del-btn px-2.5 py-1 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs font-bold">🗑️</button>
+                                </div>
+                            </div>
+                            ${e.isOffDay ? '' : `
+                                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                                    <div>Target: <strong>${formatINR(tgt)}</strong></div>
+                                    <div>Kamai: <strong class="text-emerald-600 dark:text-emerald-400">${formatINR(e.earning)}</strong></div>
+                                    <div>Net: <strong class="text-emerald-700 dark:text-emerald-300">${formatINR(net)}</strong></div>
+                                    <div>Petrol: <strong class="text-amber-600">${formatINR(e.petrol)}</strong></div>
+                                    <div>Khana: <strong class="text-orange-600">${formatINR(e.otherExpense)}</strong></div>
+                                    <div>COD: <strong>${formatINR(e.codCollected)}</strong></div>
+                                </div>
+                                ${e.otherNote ? `<p class="text-[11px] text-gray-500 dark:text-gray-400 italic">Note: ${e.otherNote}</p>` : ''}
+                            `}
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('historyList').addEventListener('click', (e) => {
+                const editBtn = e.target.closest('.hist-edit-btn');
+                if (editBtn) {
+                    const ds = editBtn.dataset.editDate;
+                    loadDateIntoEntryForm(ds);
+                    switchTab('entry');
+                    showToast(`${formatDisplayDate(ds)} edit ke liye load hua`);
+                    return;
+                }
+                const delBtn = e.target.closest('.hist-del-btn');
+                if (delBtn) {
+                    const ds = delBtn.dataset.delDate;
+                    openConfirmModal('Entry Delete Karein?', `${formatDisplayDate(ds)} ki entry hatana chahte hain?`, 'Haan, Delete', () => {
+                        delete monthData.entries[ds];
+                        saveMonthData();
+                        renderDashboard();
+                        renderHistoryTab();
+                        if (entryDateInput.value === ds) loadDateIntoEntryForm(ds);
+                        showToast('Entry delete ho gayi');
+                    });
+                }
+            });
+
+            // WhatsApp Report Copy (iframe-safe execCommand)
+            document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+                const s = calculateStats();
+                const text = [
+                    `🛵 *Zomato Rider Pro Report - ${formatMonthLabel(currentMonthKey)}*`,
+                    `------------------------`,
+                    `🎯 Monthly Target: ${formatINR(s.monthlyTarget)}`,
+                    `✅ Total Kamai: ${formatINR(s.totalEarning)} (${s.percent}%)`,
+                    `⏳ Kitna Baki: ${formatINR(s.remainingTarget)}`,
+                    `------------------------`,
+                    `⛽ Total Petrol: ${formatINR(s.totalPetrol)}`,
+                    `🍛 Khana / Other: ${formatINR(s.totalOther)}`,
+                    `💵 Asli Net Bachat: ${formatINR(s.netBachat)}`,
+                    `------------------------`,
+                    `💰 COD Aaya: ${formatINR(s.totalCodAaya)}`,
+                    `🏦 COD Bhara: ${formatINR(s.totalCodBhara)}`,
+                    `⚠️ Baki COD (In Hand): ${formatINR(s.codPending)}`
+                ].join('\n');
+
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    ta.setSelectionRange(0, 99999);
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast('WhatsApp Report copy ho gaya! 📋');
+                } catch (err) {
+                    showToast('Copy nahi ho paya!', true);
+                }
+            });
+
+            // Backup & Restore JSON
+            document.getElementById('exportBackupBtn').addEventListener('click', () => {
+                const allData = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && key.startsWith(STORAGE_PREFIX)) {
+                        allData[key] = JSON.parse(localStorage.getItem(key));
+                    }
+                }
+                const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `zomato_rider_backup_${getTodayStr()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Backup file download ho gayi! 💾');
+            });
+
+            document.getElementById('importBackupInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        let restoredCount = 0;
+                        Object.keys(parsed).forEach(k => {
+                            if (k.startsWith(STORAGE_PREFIX)) {
+                                localStorage.setItem(k, JSON.stringify(parsed[k]));
+                                restoredCount++;
+                            }
+                        });
+                        if (restoredCount > 0) {
+                            switchMonth(currentMonthKey);
+                            showToast(`Backup restore ho gaya (${restoredCount} months)! ✓`);
+                        } else {
+                            showToast('Valid backup file nahi mili!', true);
+                        }
+                    } catch (err) {
+                        showToast('Backup file galat hai!', true);
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            // --- Quick Action Buttons on Dashboard ---
+            document.getElementById('quickCodDepositBtn').addEventListener('click', () => {
+                switchTab('cod');
+                document.getElementById('codDepositAmount').focus();
+            });
+
+            const quickTargetModal = document.getElementById('quickTargetModal');
+            document.getElementById('quickEditTodayTargetBtn').addEventListener('click', () => {
+                const s = calculateStats();
+                document.getElementById('quickTargetDateLabel').textContent = `${formatDisplayDate(s.focusDate)} ke liye`;
+                document.getElementById('quickTargetInput').value = s.focusTarget || '';
+                quickTargetModal.classList.remove('hidden');
+                quickTargetModal.classList.add('flex');
+                document.getElementById('quickTargetInput').focus();
+            });
+            document.getElementById('quickTargetCancelBtn').addEventListener('click', () => {
+                quickTargetModal.classList.add('hidden');
+                quickTargetModal.classList.remove('flex');
+            });
+            document.getElementById('quickTargetForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const s = calculateStats();
+                const val = Math.max(0, Math.round(Number(document.getElementById('quickTargetInput').value) || 0));
+                monthData.dailyTargets[s.focusDate] = val;
+                saveMonthData();
+                renderDashboard();
+                if (entryDateInput.value === s.focusDate) entryDayTargetInput.value = val || '';
+                if (activeTab === 'targets') renderDailyTargetPlanner();
+                quickTargetModal.classList.add('hidden');
+                quickTargetModal.classList.remove('flex');
+                showToast('Aaj ka target update ho gaya! 🎯');
+            });
+
+            // --- Month Switching ---
+            function switchMonth(newMonthKey, specificDate = null) {
+                if (!/^\d{4}-\d{2}$/.test(newMonthKey)) return;
+                currentMonthKey = newMonthKey;
+                monthData = loadMonthData(currentMonthKey);
+
+                const todayStr = getTodayStr();
+                const defaultDate = specificDate || (todayStr.startsWith(currentMonthKey) ? todayStr : `${currentMonthKey}-01`);
+                document.getElementById('codDepositDate').value = defaultDate;
+
+                renderDashboard();
+                loadDateIntoEntryForm(defaultDate);
+                if (activeTab === 'targets') renderDailyTargetPlanner();
+                if (activeTab === 'cod') renderCodKhata();
+                if (activeTab === 'history') renderHistoryTab();
+            }
+
+            function shiftMonth(delta) {
+                const [y, m] = currentMonthKey.split('-').map(Number);
+                switchMonth(getMonthKeyFromDate(new Date(y, m - 1 + delta, 1)));
+            }
+
+            document.getElementById('prevMonthBtn').addEventListener('click', () => shiftMonth(-1));
+            document.getElementById('nextMonthBtn').addEventListener('click', () => shiftMonth(1));
+            document.getElementById('monthPickerInput').addEventListener('change', (e) => {
+                if (e.target.value) switchMonth(e.target.value);
+            });
+
+            // --- Initialize ---
+            applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+            switchMonth(currentMonthKey);
+            switchTab('entry');
+        })();
+    </script>
+</body>
+</html>
