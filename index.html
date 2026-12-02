@@ -87,7 +87,7 @@
     </div>
   </div>
 
-  <!-- 2) SLIDE-OVER RIDER PROFILE DRAWER (Strictly Rider Profile Details & Change Password) -->
+  <!-- 2) SLIDE-OVER RIDER PROFILE DRAWER -->
   <div id="profileOverlay" class="fixed inset-0 z-40 bg-black/50 hidden" onclick="closeProfile()"></div>
   <aside id="profileDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 transform translate-x-full transition-transform duration-200 overflow-y-auto p-5">
     <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -95,7 +95,6 @@
       <button type="button" onclick="closeProfile()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-bold">✕</button>
     </div>
 
-    <!-- Rider Profile Form -->
     <div class="mt-4 space-y-3" id="profileForm">
       <div>
         <label class="block text-xs font-semibold text-slate-500 mb-1">Name</label>
@@ -125,7 +124,6 @@
       <p id="profMsg" class="text-xs text-emerald-600 font-bold hidden text-center">Profile update ho gayi!</p>
     </div>
 
-    <!-- Change Password Section -->
     <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3" id="passForm">
       <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Change Password</h3>
       <div>
@@ -142,7 +140,6 @@
       <p id="passMsg" class="text-xs font-bold hidden text-center"></p>
     </div>
 
-    <!-- Backup & Restore Data Section -->
     <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3" id="backupSection">
       <div>
         <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Backup & Restore Data</h3>
@@ -164,7 +161,7 @@
   <!-- MAIN APP CONTAINER -->
   <div id="appContainer" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-4 pb-12">
 
-    <!-- 3) HEADER WITH NIGHT SHIFT MODE, WHATSAPP SHARE, THEME, PROFILE & LOCK -->
+    <!-- 3) HEADER -->
     <header class="bg-gradient-to-r from-zomato to-rose-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -173,35 +170,29 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Night Shift Mode Toggle -->
           <button id="nightShiftBtn" type="button" onclick="toggleNightShift()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur transition flex items-center gap-1.5">
             <span>🌙</span>
             <span id="nightShiftLabel">Night Shift: ON</span>
           </button>
 
-          <!-- One-Click WhatsApp Target Share -->
           <button type="button" onclick="shareWhatsAppTarget()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition">
             📲 WhatsApp Target
           </button>
 
-          <!-- Dark Mode Toggle -->
           <button type="button" onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 transition" title="Dark / Light Mode">
             🌓
           </button>
 
-          <!-- Profile Drawer Button -->
           <button type="button" onclick="openProfile()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zomato hover:bg-rose-50 shadow transition">
             👤 Profile
           </button>
 
-          <!-- Lock Button -->
           <button type="button" onclick="lockApp()" class="px-3 py-2 rounded-xl text-xs font-bold bg-black/25 hover:bg-black/40 transition" title="Lock App">
             🔒
           </button>
         </div>
       </div>
 
-      <!-- Month Picker & Active Shift Date Banner -->
       <div class="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 font-bold">‹</button>
@@ -233,35 +224,41 @@
       </div>
     </div>
 
-    <!-- 4) TOP 5 KPI CARDS -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
+    <!-- 4) KPI CARDS (ADDED BIKE KM & PETROL PER KM CARD) -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Monthly Target</p>
-        <p id="kpiMonthTarget" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">₹0</p>
+        <p id="kpiMonthTarget" class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">₹0</p>
         <p id="kpiMonthTargetOrd" class="text-[11px] text-slate-500 mt-0.5">0 Orders Target</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Total Earning</p>
-        <p id="kpiTotalEarn" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5">₹0</p>
+        <p id="kpiTotalEarn" class="text-lg font-extrabold text-emerald-600 mt-0.5">₹0</p>
         <p id="kpiTotalOrd" class="text-[11px] text-slate-500 mt-0.5">0 Orders Done</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Monthly Baki</p>
-        <p id="kpiMonthBaki" class="text-lg sm:text-xl font-extrabold text-zomato mt-0.5">₹0</p>
+        <p id="kpiMonthBaki" class="text-lg font-extrabold text-zomato mt-0.5">₹0</p>
         <p id="kpiMonthPct" class="text-[11px] text-slate-500 mt-0.5">0% Complete</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Net Bachat</p>
-        <p id="kpiNetBachat" class="text-lg sm:text-xl font-extrabold text-blue-600 mt-0.5">₹0</p>
+        <p id="kpiNetBachat" class="text-lg font-extrabold text-blue-600 mt-0.5">₹0</p>
         <p id="kpiTotalExp" class="text-[11px] text-slate-500 mt-0.5">Petrol+Khana: ₹0</p>
       </div>
 
-      <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <p class="text-xs text-slate-500 font-semibold">⛽ Petrol & KM</p>
+        <p id="kpiTotalKm" class="text-lg font-extrabold text-purple-600 mt-0.5">0 km</p>
+        <p id="kpiPetrolPerKm" class="text-[11px] text-slate-500 mt-0.5">Tel: ₹0/km • Kamai: ₹0/km</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Haath Me Baki COD</p>
-        <p id="kpiCodBaki" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-0.5">₹0</p>
+        <p id="kpiCodBaki" class="text-lg font-extrabold text-amber-600 mt-0.5">₹0</p>
         <p id="kpiShiftToday" class="text-[11px] text-slate-500 mt-0.5">Shift Target Baki: ₹0</p>
       </div>
     </section>
@@ -282,9 +279,8 @@
       </button>
     </nav>
 
-    <!-- TAB 1: DAILY ENTRY (LAPTOP 2-COLUMN LAYOUT + NIGHT SHIFT SPLIT) -->
+    <!-- TAB 1: DAILY ENTRY -->
     <section id="tab-entry" class="tab-panel mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Left Entry Form (5 cols) -->
       <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-base font-extrabold">Shift Entry</h2>
@@ -294,7 +290,6 @@
         </div>
 
         <div id="dailyEntryForm" class="space-y-3">
-          <!-- Shift Date & Target Preview -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Shift Date</label>
@@ -340,7 +335,27 @@
             </div>
           </div>
 
-          <!-- Live Auto-Total & Remaining Target -->
+          <!-- Odometer Reading & Petrol Tracking -->
+          <div class="p-3 rounded-xl bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/60">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-purple-700 dark:text-purple-300">⛽ Petrol & Meter Reading (KM)</span>
+              <span id="liveKmBadge" class="text-[11px] font-extrabold text-purple-700 dark:text-purple-300">Chali: 0 km</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Start Reading (km)</label>
+                <input id="odoStart" type="number" step="0.1" inputmode="decimal" placeholder="Start km" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">End Reading (km)</label>
+                <input id="odoEnd" type="number" step="0.1" inputmode="decimal" placeholder="End km" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
+              </div>
+            </div>
+            <p id="livePetrolStats" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 font-semibold">
+              Petrol/KM: ₹0.00/km • Kamai/KM: ₹0.00/km
+            </p>
+          </div>
+
           <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-xl p-2.5 flex items-center justify-between text-xs">
             <div>
               <span class="text-slate-500">Total Shift:</span>
@@ -349,7 +364,6 @@
             <div id="liveShiftRemaining" class="font-extrabold text-zomato">Baki: ₹0</div>
           </div>
 
-          <!-- Petrol & Khana/Other Expenses -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <div class="flex items-center justify-between mb-1">
@@ -359,7 +373,7 @@
                   <button type="button" onclick="addQuickVal('entryPetrol', 200)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+200</button>
                 </div>
               </div>
-              <input id="entryPetrol" type="number" inputmode="numeric" placeholder="0" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
+              <input id="entryPetrol" type="number" inputmode="numeric" placeholder="0" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
             </div>
 
             <div>
@@ -374,7 +388,6 @@
             </div>
           </div>
 
-          <!-- Note -->
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Note (Optional)</label>
             <input id="entryNote" type="text" placeholder="Rain surge / Bonus / Area..." class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
@@ -386,7 +399,6 @@
         </div>
       </div>
 
-      <!-- Right Table: Month Entries (7 cols) -->
       <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-3">
           <h2 class="text-base font-extrabold">Is Mahine Ki Shift Entries</h2>
@@ -400,7 +412,7 @@
                 <th class="py-2 px-2">Date</th>
                 <th class="py-2 px-2">6PM–12AM / 12AM–5AM</th>
                 <th class="py-2 px-2">Total Earn</th>
-                <th class="py-2 px-2">Orders vs Tgt</th>
+                <th class="py-2 px-2">Orders & KM</th>
                 <th class="py-2 px-2">Kharcha</th>
                 <th class="py-2 px-2">Net</th>
                 <th class="py-2 px-2 text-right">Action</th>
@@ -420,7 +432,6 @@
           <p class="text-xs text-slate-500">Har din ka Target Earning (₹) aur Target Orders set karein.</p>
         </div>
 
-        <!-- Quick Fill -->
         <div class="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl">
           <input id="qfAmount" type="number" inputmode="numeric" placeholder="Target ₹" class="qf-flow w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
           <input id="qfOrders" type="number" inputmode="numeric" placeholder="Orders" class="qf-flow w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
@@ -522,9 +533,9 @@
         </div>
 
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">Per Order Average (Target vs Actual)</p>
-          <p id="repPerOrdAvg" class="text-base font-extrabold mt-1">₹0 vs ₹0</p>
-          <p id="repOrdEfficiency" class="text-xs mt-0.5 font-semibold text-emerald-600">Orders Used: 0%</p>
+          <p class="text-xs text-slate-500">⛽ Petrol Avg (KM ke hisab se)</p>
+          <p id="repPetrolPerKm" class="text-base font-extrabold text-purple-600 mt-1">₹0.00 / km</p>
+          <p id="repKmPer100" class="text-xs mt-0.5 font-semibold text-slate-500">₹100 tel me: 0 km</p>
         </div>
 
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -536,7 +547,7 @@
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-base font-extrabold">Din-wise Order & Target Comparison</h3>
+          <h3 class="text-base font-extrabold">Din-wise Order, Petrol & KM Comparison</h3>
           <button type="button" onclick="shareWhatsAppMonthlyReport()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
             📲 Monthly Report WhatsApp Karein
           </button>
@@ -548,9 +559,9 @@
                 <th class="py-2 px-2">Date</th>
                 <th class="py-2 px-2">Target (₹ / Ord)</th>
                 <th class="py-2 px-2">Actual (₹ / Ord)</th>
-                <th class="py-2 px-2">Order Fark</th>
-                <th class="py-2 px-2">Per Order ₹</th>
-                <th class="py-2 px-2">Target %</th>
+                <th class="py-2 px-2">Meter & KM</th>
+                <th class="py-2 px-2">Petrol / KM</th>
+                <th class="py-2 px-2">Kamai / KM</th>
                 <th class="py-2 px-2">Result</th>
               </tr>
             </thead>
@@ -603,11 +614,28 @@
       toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
     }
 
-    // Intelligent Data Migration for Both Old & New Schemas
+    function computeDistance(startVal, endVal) {
+      const s = Number(startVal) || 0;
+      const e = Number(endVal) || 0;
+      if (s > 0 && e >= s) return Math.round((e - s) * 10) / 10;
+      return 0;
+    }
+
+    function getPreviousEndOdometer(beforeDateStr) {
+      const prevDates = Object.keys(state.entries)
+        .filter(d => d < beforeDateStr && (Number(state.entries[d]?.odoEnd) || 0) > 0)
+        .sort();
+      if (prevDates.length === 0) return '';
+      return state.entries[prevDates[prevDates.length - 1]].odoEnd;
+    }
+
+    function formatDec(num, digits = 2) {
+      return (Number(num) || 0).toFixed(digits);
+    }
+
     function migrateImportedData(rawObj) {
       if (!rawObj || typeof rawObj !== 'object') return null;
 
-      // Support wrapped { data: {...} } or { state: {...} } or flat object
       const src = (rawObj.state && typeof rawObj.state === 'object') ? rawObj.state :
                   (rawObj.data && typeof rawObj.data === 'object' && !Array.isArray(rawObj.data)) ? rawObj.data : rawObj;
 
@@ -627,7 +655,6 @@
         cod: []
       };
 
-      // 1) Migrate Targets (supports { 'YYYY-MM-DD': 1800 } OR { 'YYYY-MM-DD': { amount, orders } } OR array)
       const rawTargets = src.targets || src.dailyTargets || {};
       if (Array.isArray(rawTargets)) {
         rawTargets.forEach(item => {
@@ -653,7 +680,6 @@
         });
       }
 
-      // 2) Migrate Entries (supports object keyed by date OR array of entry objects)
       const rawEntries = src.entries || src.logs || src.dailyEntries || {};
       const normalizeEntry = (e) => {
         if (!e || typeof e !== 'object') return null;
@@ -664,6 +690,9 @@
         const earn2 = hasSplit ? (Number(e.earn2) || 0) : 0;
         const ord1 = hasSplit ? (Number(e.ord1) || 0) : totalOrd;
         const ord2 = hasSplit ? (Number(e.ord2) || 0) : 0;
+        const odoStart = Number(e.odoStart ?? e.startReading ?? 0) || 0;
+        const odoEnd = Number(e.odoEnd ?? e.endReading ?? 0) || 0;
+        const km = Number(e.km ?? e.distance ?? 0) || computeDistance(odoStart, odoEnd);
         const petrol = Number(e.petrol ?? e.fuel ?? 0) || 0;
         const food = Number(e.food ?? e.expense ?? e.other ?? e.otherExpense ?? 0) || 0;
         const isOff = Boolean(e.isOff || e.off || e.status === 'off');
@@ -674,6 +703,9 @@
           ord2,
           earning: hasSplit ? (earn1 + earn2) : totalEarn,
           orders: hasSplit ? (ord1 + ord2) : totalOrd,
+          odoStart,
+          odoEnd,
+          km,
           petrol,
           food,
           note: e.note || e.remark || (isOff ? 'Chutti (Off Day)' : ''),
@@ -694,7 +726,6 @@
         });
       }
 
-      // 3) Migrate COD Khata (supports array or date-keyed object)
       const rawCod = src.cod || src.codEntries || src.codKhata || [];
       if (Array.isArray(rawCod)) {
         rawCod.forEach((item, idx) => {
@@ -741,7 +772,6 @@
             profile: { ...state.profile, ...(parsed.profile || {}) }
           };
         } else {
-          // Auto-migrate from older browser storage keys if current storage is empty
           for (const oldKey of LEGACY_KEYS) {
             const oldRaw = localStorage.getItem(oldKey);
             if (oldRaw) {
@@ -765,7 +795,6 @@
       } catch (e) {}
     }
 
-    // BACKUP DOWNLOAD & RESTORE FUNCTIONS
     function downloadBackup() {
       const todayStr = getActiveShiftDateStr();
       const safeName = (state.profile.name || 'Adesh').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -817,7 +846,6 @@
           applyBranding();
           updateNightShiftUI();
 
-          // Jump to the latest entry month if restored data has entries
           const entryDates = Object.keys(state.entries).sort();
           const targetDates = Object.keys(state.targets).sort();
           const latestDate = entryDates[entryDates.length - 1] || targetDates[targetDates.length - 1] || getActiveShiftDateStr();
@@ -844,7 +872,6 @@
       reader.readAsText(file);
     }
 
-    // Night Shift Date Helper: if Night Shift Mode is ON and hour < 6 AM, use yesterday's date
     function getActiveShiftDateStr() {
       const now = new Date();
       if (state.nightShiftMode && now.getHours() < 6) {
@@ -869,7 +896,6 @@
       return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')} (${days[dt.getDay()]})`;
     }
 
-    // 1) LOCK / UNLOCK & TOUCH KEYPAD
     function appendPin(digit) {
       const inp = document.getElementById('pinInput');
       if (inp.value.length < 12) inp.value += digit;
@@ -915,7 +941,6 @@
       setTimeout(() => document.getElementById('pinInput').focus(), 50);
     }
 
-    // 2) RIDER PROFILE DRAWER
     function openProfile() {
       document.getElementById('profName').value = state.profile.name || '';
       document.getElementById('profRole').value = state.profile.role || '';
@@ -988,7 +1013,6 @@
       document.getElementById('headerSub').textContent = parts.join(' • ');
     }
 
-    // 3) NIGHT SHIFT MODE & DARK MODE
     function toggleNightShift() {
       state.nightShiftMode = !state.nightShiftMode;
       saveState();
@@ -1013,7 +1037,6 @@
       saveState();
     }
 
-    // NAVIGATION TABS
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -1037,7 +1060,6 @@
       }
     }
 
-    // MONTH PICKER
     function changeMonth(delta) {
       const [y, m] = currentMonth.split('-').map(Number);
       const dt = new Date(y, m - 1 + delta, 1);
@@ -1052,10 +1074,10 @@
       renderAll();
     }
 
-    // DAILY ENTRY LOGIC
     function addQuickVal(id, add) {
       const el = document.getElementById(id);
       el.value = (Number(el.value) || 0) + add;
+      if (id === 'entryPetrol') updateLiveEntryPreview();
       el.focus();
     }
 
@@ -1070,6 +1092,8 @@
         document.getElementById('ordPart1').value = ent.ord1 || '';
         document.getElementById('earnPart2').value = ent.earn2 || '';
         document.getElementById('ordPart2').value = ent.ord2 || '';
+        document.getElementById('odoStart').value = ent.odoStart || getPreviousEndOdometer(d) || '';
+        document.getElementById('odoEnd').value = ent.odoEnd || '';
         document.getElementById('entryPetrol').value = ent.petrol || '';
         document.getElementById('entryFood').value = ent.food || '';
         document.getElementById('entryNote').value = ent.note || '';
@@ -1078,6 +1102,8 @@
         document.getElementById('ordPart1').value = '';
         document.getElementById('earnPart2').value = '';
         document.getElementById('ordPart2').value = '';
+        document.getElementById('odoStart').value = getPreviousEndOdometer(d) || '';
+        document.getElementById('odoEnd').value = '';
         document.getElementById('entryPetrol').value = '';
         document.getElementById('entryFood').value = '';
         document.getElementById('entryNote').value = '';
@@ -1092,15 +1118,25 @@
       const o1 = Number(document.getElementById('ordPart1').value) || 0;
       const e2 = Number(document.getElementById('earnPart2').value) || 0;
       const o2 = Number(document.getElementById('ordPart2').value) || 0;
+      const odoS = Number(document.getElementById('odoStart').value) || 0;
+      const odoE = Number(document.getElementById('odoEnd').value) || 0;
+      const petrol = Number(document.getElementById('entryPetrol').value) || 0;
 
       const totE = e1 + e2;
       const totO = o1 + o2;
+      const km = computeDistance(odoS, odoE);
       const remE = Math.max(0, (Number(tgt.amount) || 0) - totE);
       const remO = Math.max(0, (Number(tgt.orders) || 0) - totO);
 
       document.getElementById('liveShiftTotal').textContent = `${formatINR(totE)} (${totO} Orders)`;
       document.getElementById('liveShiftRemaining').textContent =
         remE > 0 || remO > 0 ? `Baki: ${formatINR(remE)} (${remO} ord)` : 'Target Pura! 🎉';
+
+      document.getElementById('liveKmBadge').textContent = `Chali: ${km} km`;
+      const petPerKm = km > 0 ? (petrol / km) : 0;
+      const earnPerKm = km > 0 ? (totE / km) : 0;
+      document.getElementById('livePetrolStats').textContent =
+        `Petrol/KM: ₹${formatDec(petPerKm, 2)}/km • Kamai/KM: ₹${formatDec(earnPerKm, 1)}/km`;
     }
 
     function saveDailyEntry() {
@@ -1110,6 +1146,9 @@
       const ord1 = Number(document.getElementById('ordPart1').value) || 0;
       const earn2 = Number(document.getElementById('earnPart2').value) || 0;
       const ord2 = Number(document.getElementById('ordPart2').value) || 0;
+      const odoStart = Number(document.getElementById('odoStart').value) || 0;
+      const odoEnd = Number(document.getElementById('odoEnd').value) || 0;
+      const km = computeDistance(odoStart, odoEnd);
       const petrol = Number(document.getElementById('entryPetrol').value) || 0;
       const food = Number(document.getElementById('entryFood').value) || 0;
       const note = document.getElementById('entryNote').value.trim();
@@ -1121,6 +1160,9 @@
         ord2,
         earning: earn1 + earn2,
         orders: ord1 + ord2,
+        odoStart,
+        odoEnd,
+        km,
         petrol,
         food,
         note,
@@ -1139,7 +1181,8 @@
       if (!d) return;
       state.entries[d] = {
         earn1: 0, ord1: 0, earn2: 0, ord2: 0,
-        earning: 0, orders: 0, petrol: 0, food: 0,
+        earning: 0, orders: 0, odoStart: 0, odoEnd: 0, km: 0,
+        petrol: 0, food: 0,
         note: 'Chutti (Off Day)', isOff: true
       };
       saveState();
@@ -1163,7 +1206,6 @@
       showToast('Entry Deleted');
     }
 
-    // DAILY TARGETS TABLE
     function getDaysInMonth(ym) {
       const [y, m] = ym.split('-').map(Number);
       const totalDays = new Date(y, m, 0).getDate();
@@ -1249,7 +1291,6 @@
       }).join('');
     }
 
-    // COD KHATA
     function saveCodEntry() {
       const date = document.getElementById('codDate').value;
       const aaya = Number(document.getElementById('codAaya').value) || 0;
@@ -1313,7 +1354,6 @@
       `).join('');
     }
 
-    // KPIs, ENTRIES TABLE & REPORT
     function updateKPIs() {
       const days = getDaysInMonth(currentMonth);
       let monthTarget = 0;
@@ -1328,17 +1368,22 @@
 
       let totEarn = 0;
       let totOrd = 0;
-      let totExp = 0;
+      let totPetrol = 0;
+      let totFood = 0;
+      let totKm = 0;
 
       Object.keys(state.entries).forEach(d => {
         if (d.startsWith(currentMonth)) {
           const e = state.entries[d];
           totEarn += Number(e.earning) || 0;
           totOrd += Number(e.orders) || 0;
-          totExp += (Number(e.petrol) || 0) + (Number(e.food) || 0);
+          totPetrol += Number(e.petrol) || 0;
+          totFood += Number(e.food) || 0;
+          totKm += Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
         }
       });
 
+      const totExp = totPetrol + totFood;
       const baki = Math.max(0, monthTarget - totEarn);
       const pct = monthTarget > 0 ? Math.round((totEarn / monthTarget) * 100) : 0;
 
@@ -1350,6 +1395,12 @@
       document.getElementById('kpiMonthPct').textContent = `${pct}% Complete`;
       document.getElementById('kpiNetBachat').textContent = formatINR(totEarn - totExp);
       document.getElementById('kpiTotalExp').textContent = `Petrol+Khana: ${formatINR(totExp)}`;
+
+      document.getElementById('kpiTotalKm').textContent = `${Math.round(totKm * 10) / 10} km`;
+      const petPerKm = totKm > 0 ? (totPetrol / totKm) : 0;
+      const earnPerKm = totKm > 0 ? (totEarn / totKm) : 0;
+      document.getElementById('kpiPetrolPerKm').textContent =
+        `Tel: ₹${formatDec(petPerKm, 2)}/km • Kamai: ₹${formatDec(earnPerKm, 1)}/km`;
 
       const shiftDate = getActiveShiftDateStr();
       const sTgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
@@ -1373,6 +1424,7 @@
         const t = state.targets[d] || { amount: 0, orders: 0 };
         const exp = (Number(e.petrol) || 0) + (Number(e.food) || 0);
         const net = (Number(e.earning) || 0) - exp;
+        const km = Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
 
         if (e.isOff) {
           return `
@@ -1395,6 +1447,10 @@
           ordBadge += ` <span class="text-[11px] ${cls}">/ ${t.orders} (${diffTxt})</span>`;
         }
 
+        const kmLine = km > 0
+          ? `<div class="text-[11px] font-bold text-purple-600">${km} km (₹${formatDec((Number(e.petrol) || 0) / km, 2)}/km tel)</div>`
+          : '';
+
         return `
           <tr>
             <td class="py-2 px-2 font-bold">${formatDateLabel(d)}</td>
@@ -1403,7 +1459,7 @@
               <div>12–5: <b>${formatINR(e.earn2)}</b> (${e.ord2 || 0})</div>
             </td>
             <td class="py-2 px-2 font-extrabold text-emerald-600">${formatINR(e.earning)}</td>
-            <td class="py-2 px-2">${ordBadge}</td>
+            <td class="py-2 px-2">${ordBadge}${kmLine}</td>
             <td class="py-2 px-2 text-rose-500 font-semibold">${formatINR(exp)}</td>
             <td class="py-2 px-2 font-bold text-blue-600">${formatINR(net)}</td>
             <td class="py-2 px-2 text-right space-x-2">
@@ -1421,6 +1477,7 @@
       let workedTgtOrd = 0, workedActOrd = 0;
       let split1Earn = 0, split1Ord = 0;
       let split2Earn = 0, split2Ord = 0;
+      let totKm = 0, totPetrol = 0;
 
       const tbody = document.getElementById('reportTableBody');
 
@@ -1430,6 +1487,8 @@
         tbody.innerHTML = keys.map(d => {
           const e = state.entries[d];
           const t = state.targets[d] || { amount: 0, orders: 0 };
+          const km = Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
+          const petrol = Number(e.petrol) || 0;
 
           workedTgtEarn += Number(t.amount) || 0;
           workedActEarn += Number(e.earning) || 0;
@@ -1439,14 +1498,14 @@
           split1Ord += Number(e.ord1) || 0;
           split2Earn += Number(e.earn2) || 0;
           split2Ord += Number(e.ord2) || 0;
+          totKm += km;
+          totPetrol += petrol;
 
-          const ordDiff = (Number(e.orders) || 0) - (Number(t.orders) || 0);
-          const perOrdAct = e.orders > 0 ? Math.round(e.earning / e.orders) : 0;
-          const pct = t.amount > 0 ? Math.round((e.earning / t.amount) * 100) : 100;
-
-          let diffLabel = t.orders > 0
-            ? (ordDiff === 0 ? '0 (Same)' : ordDiff < 0 ? `${Math.abs(ordDiff)} Kam Order` : `+${ordDiff} Zyada Order`)
-            : '-';
+          const meterTxt = (e.odoStart > 0 && e.odoEnd > 0)
+            ? `<div><b>${km} km</b></div><div class="text-[11px] text-slate-500 font-mono">${e.odoStart}→${e.odoEnd}</div>`
+            : (km > 0 ? `<b>${km} km</b>` : '-');
+          const petPerKmTxt = km > 0 ? `₹${formatDec(petrol / km, 2)}/km (${formatINR(petrol)})` : formatINR(petrol);
+          const earnPerKmTxt = km > 0 ? `₹${formatDec(e.earning / km, 1)}/km` : `₹${e.orders > 0 ? Math.round(e.earning / e.orders) : 0}/ord`;
 
           let resultBadge = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">Below Target</span>';
           if (t.amount > 0 && e.earning >= t.amount) {
@@ -1462,9 +1521,9 @@
               <td class="py-2 px-2 font-bold">${formatDateLabel(d)}</td>
               <td class="py-2 px-2">${formatINR(t.amount)} / <b>${t.orders || 0}</b></td>
               <td class="py-2 px-2 text-emerald-600 font-bold">${formatINR(e.earning)} / ${e.orders}</td>
-              <td class="py-2 px-2 font-semibold">${diffLabel}</td>
-              <td class="py-2 px-2">₹${perOrdAct}/ord</td>
-              <td class="py-2 px-2 font-bold">${pct}%</td>
+              <td class="py-2 px-2">${meterTxt}</td>
+              <td class="py-2 px-2 text-xs font-semibold text-purple-600">${petPerKmTxt}</td>
+              <td class="py-2 px-2 text-xs font-bold">${earnPerKmTxt}</td>
               <td class="py-2 px-2">${resultBadge}</td>
             </tr>
           `;
@@ -1480,17 +1539,15 @@
       document.getElementById('repOrdDiff').textContent =
         workedTgtOrd > 0 ? `Fark: ${oDiff <= 0 ? `${Math.abs(oDiff)} Kam Orders` : `+${oDiff} Zyada Orders`}` : 'Target orders set karein';
 
-      const avgTgt = workedTgtOrd > 0 ? Math.round(workedTgtEarn / workedTgtOrd) : 0;
-      const avgAct = workedActOrd > 0 ? Math.round(workedActEarn / workedActOrd) : 0;
-      const effPct = workedTgtOrd > 0 ? Math.round((workedActOrd / workedTgtOrd) * 100) : 0;
-      document.getElementById('repPerOrdAvg').textContent = `₹${avgTgt} vs ₹${avgAct}`;
-      document.getElementById('repOrdEfficiency').textContent = `Orders Used: ${effPct}% of Target`;
+      const avgPetPerKm = totKm > 0 ? (totPetrol / totKm) : 0;
+      const kmPer100 = totPetrol > 0 ? (totKm / totPetrol) * 100 : 0;
+      document.getElementById('repPetrolPerKm').textContent = `₹${formatDec(avgPetPerKm, 2)} / km`;
+      document.getElementById('repKmPer100').textContent = `₹100 tel me: ${formatDec(kmPer100, 1)} km (${Math.round(totKm)} km)`;
 
       document.getElementById('repSplitCompare').textContent = `${formatINR(split1Earn)} | ${formatINR(split2Earn)}`;
       document.getElementById('repSplitOrd').textContent = `${split1Ord} ord (6–12) | ${split2Ord} ord (12–5)`;
     }
 
-    // 6) WHATSAPP TARGET SHARE & 12:00 AM REMINDER
     function openWhatsAppWithText(text) {
       let phone = (state.profile.phone || '').replace(/\D/g, '');
       if (phone.length === 10) phone = '91' + phone;
@@ -1502,7 +1559,8 @@
     function shareWhatsAppTarget() {
       const shiftDate = getActiveShiftDateStr();
       const tgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
-      const ent = state.entries[shiftDate] || { earn1: 0, ord1: 0, earn2: 0, ord2: 0, earning: 0, orders: 0 };
+      const ent = state.entries[shiftDate] || { earn1: 0, ord1: 0, earn2: 0, ord2: 0, earning: 0, orders: 0, km: 0, petrol: 0 };
+      const km = Number(ent.km) || computeDistance(ent.odoStart, ent.odoEnd);
 
       const remAmt = Math.max(0, (Number(tgt.amount) || 0) - (Number(ent.earning) || 0));
       const remOrd = Math.max(0, (Number(tgt.orders) || 0) - (Number(ent.orders) || 0));
@@ -1515,6 +1573,7 @@
 🌆 12:00 AM Se Pehle: ${formatINR(ent.earn1)} (${ent.ord1 || 0} ord)
 🌌 12:00 AM Ke Baad: ${formatINR(ent.earn2)} (${ent.ord2 || 0} ord)
 ✅ Abhi Tak Hua: ${formatINR(ent.earning)} (${ent.orders || 0} Orders)
+⛽ Petrol & KM: ${formatINR(ent.petrol)} | ${km} km
 
 🔥 *Abhi Baki Hai: ${formatINR(remAmt)} (${remOrd} Orders)*`;
 
@@ -1526,7 +1585,7 @@
 `📊 *${state.profile.name} - Monthly Report (${currentMonth})*
 🎯 Monthly Target: ${document.getElementById('kpiMonthTarget').textContent}
 💰 Total Earning: ${document.getElementById('kpiTotalEarn').textContent} (${document.getElementById('kpiTotalOrd').textContent})
-⏳ Baki Target: ${document.getElementById('kpiMonthBaki').textContent}
+⛽ Bike Running: ${document.getElementById('kpiTotalKm').textContent} (${document.getElementById('kpiPetrolPerKm').textContent})
 💵 Net Bachat: ${document.getElementById('kpiNetBachat').textContent}
 🧾 Haath Me Baki COD: ${document.getElementById('kpiCodBaki').textContent}`;
 
@@ -1559,7 +1618,6 @@
       document.getElementById('midnightBanner').classList.add('hidden');
     }
 
-    // 7) SILENT SEQUENTIAL ENTER-KEY NAVIGATION ACROSS ALL INPUTS
     function setupKeyboardFlows() {
       document.getElementById('pinInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -1633,3 +1691,6 @@
   </script>
 </body>
 </html>
+```[cite: 9]
+
+अपडेट करने के बाद अपने ब्राउज़र में **`Ctrl + Shift + R`** दबाकर रिफ्रेश कर लें ताकि पुराना डेटा (`localStorage`) बिना किसी नुकसान के नए Petrol & KM हिसाब के साथ दिखने लगे[cite: 9]।
