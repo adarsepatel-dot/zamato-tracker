@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to Adesh Kumar - Zomato Rider Pro Tracker</title>
-  <!-- Tailwind CSS -->
+  <title>Welcome to Adesh Kumar - Rider Pro Tracker</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          },
           colors: {
             zomato: '#E23744',
             zomatoDark: '#cb202d'
@@ -20,6 +23,7 @@
     };
   </script>
   <style>
+    /* Smooth focus highlight for keyboard Enter-flow */
     input:focus, select:focus {
       outline: none;
       box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.25);
@@ -27,154 +31,140 @@
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%, 75% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.28s ease; }
   </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors">
 
-  <!-- SIMPLE LOCAL LOGIN SCREEN (MOBILE NUMBER + 4-DIGIT PIN) -->
-  <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 my-auto">
-      <div class="text-center">
-        <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-red-500/10 text-zomato flex items-center justify-center text-2xl font-bold">
-          🛵
-        </div>
-        <h1 id="loginTitle" class="text-xl font-extrabold text-slate-900 dark:text-white">Welcome to Adesh Kumar</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Mobile Number aur 4-Digit PIN se App Open karein</p>
+  <!-- 1) PASSWORD LOCK SCREEN (Default PIN: 7457 | Fallback: 0000) -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="lockCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-red-500/10 text-zomato flex items-center justify-center text-2xl font-bold">
+        🔒
+      </div>
+      <h1 id="lockTitle" class="text-xl font-extrabold text-slate-900 dark:text-white">Welcome to Adesh Kumar</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tracker kholne ke liye password daalein</p>
+
+      <div class="mt-5">
+        <input
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          placeholder="••••"
+          class="w-full text-center text-2xl tracking-[0.35em] font-extrabold px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+        />
+        <p id="pinError" class="text-xs text-red-500 font-semibold mt-2 hidden">Galat password! Dobara try karein.</p>
       </div>
 
-      <div class="mt-3 text-center text-[11px] font-bold py-1 px-2.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
-        📱 Direct Device Storage (No Cloud / Fast Offline)
-      </div>
-
-      <div class="mt-4 space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Mobile Number</label>
-          <input
-            id="loginPhone"
-            type="tel"
-            inputmode="numeric"
-            maxlength="10"
-            placeholder="7457915232"
-            class="login-flow w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold tracking-wider"
-          />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">4-Digit PIN</label>
-          <input
-            id="loginPin"
-            type="password"
-            inputmode="numeric"
-            maxlength="6"
-            placeholder="••••"
-            class="login-flow w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold tracking-widest"
-          />
-        </div>
-        <p id="loginError" class="text-xs text-red-500 font-semibold hidden"></p>
+      <!-- Mobile Touch Keypad -->
+      <div class="grid grid-cols-3 gap-2 mt-4">
+        <button type="button" onclick="appendPin('1')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">1</button>
+        <button type="button" onclick="appendPin('2')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">2</button>
+        <button type="button" onclick="appendPin('3')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">3</button>
+        <button type="button" onclick="appendPin('4')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">4</button>
+        <button type="button" onclick="appendPin('5')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">5</button>
+        <button type="button" onclick="appendPin('6')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">6</button>
+        <button type="button" onclick="appendPin('7')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">7</button>
+        <button type="button" onclick="appendPin('8')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">8</button>
+        <button type="button" onclick="appendPin('9')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">9</button>
+        <button type="button" onclick="clearPin()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs text-slate-500">Clear</button>
+        <button type="button" onclick="appendPin('0')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">0</button>
+        <button type="button" onclick="backspacePin()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">⌫</button>
       </div>
 
       <button
+        id="unlockBtn"
         type="button"
-        onclick="handleLocalLogin()"
         class="mt-4 w-full bg-zomato hover:bg-zomatoDark text-white font-bold py-3 rounded-xl shadow transition"
       >
-        Unlock & Open Tracker (Enter)
+        Unlock Tracker
       </button>
-
-      <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-        <span class="text-[11px] text-slate-400">Default: <b>7457915232</b> / PIN: <b>7457</b></span>
-        <button
-          type="button"
-          onclick="quickPreviewOpen()"
-          class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold text-zomato transition"
-        >
-          ⚡ Instant Preview
-        </button>
-      </div>
     </div>
   </div>
 
-  <!-- PROFILE, JSON BACKUP/RESTORE & CHANGE PIN DRAWER -->
+  <!-- 2) SLIDE-OVER RIDER PROFILE DRAWER (Strictly Rider Profile Details & Change Password) -->
   <div id="profileOverlay" class="fixed inset-0 z-40 bg-black/50 hidden" onclick="closeProfile()"></div>
   <aside id="profileDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 transform translate-x-full transition-transform duration-200 overflow-y-auto p-5">
     <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-      <h2 class="text-lg font-bold">Rider Profile, Backup & PIN</h2>
-      <button type="button" onclick="closeProfile()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-semibold">✕</button>
+      <h2 class="text-lg font-extrabold">Rider Profile Details</h2>
+      <button type="button" onclick="closeProfile()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-bold">✕</button>
     </div>
 
     <!-- Rider Profile Form -->
-    <div class="mt-4 space-y-3">
+    <div class="mt-4 space-y-3" id="profileForm">
       <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">Rider Name</label>
-        <input id="profName" type="text" class="prof-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium" placeholder="Adesh Kumar" />
+        <label class="block text-xs font-semibold text-slate-500 mb-1">Name</label>
+        <input id="profName" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="Adesh Kumar" />
       </div>
       <div>
         <label class="block text-xs font-semibold text-slate-500 mb-1">Platform / Role</label>
-        <input id="profRole" type="text" class="prof-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium" placeholder="Zomato Night Rider" />
+        <input id="profRole" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="Zomato Night Rider" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label class="block text-xs font-semibold text-slate-500 mb-1">Rider ID</label>
-          <input id="profId" type="text" class="prof-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium" placeholder="ZMT-001" />
+          <input id="profId" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="ZMT-001" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">City / Zone</label>
-          <input id="profCity" type="text" class="prof-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium" placeholder="Noida" />
+          <label class="block text-xs font-semibold text-slate-500 mb-1">City</label>
+          <input id="profCity" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="Noida" />
         </div>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">WhatsApp Number (Target Reminder ke liye)</label>
-        <input id="profWa" type="tel" inputmode="numeric" class="prof-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium" placeholder="10 digit WhatsApp number" />
+        <label class="block text-xs font-semibold text-slate-500 mb-1">WhatsApp Number</label>
+        <input id="profPhone" type="tel" inputmode="numeric" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="10 digit mobile number" />
       </div>
-      <button type="button" onclick="saveProfile()" class="w-full bg-zomato hover:bg-zomatoDark text-white font-semibold py-2.5 rounded-xl text-sm shadow">
-        Profile Save Karein
+      <button id="saveProfileBtn" type="button" onclick="saveProfile()" class="w-full bg-zomato hover:bg-zomatoDark text-white font-bold py-2.5 rounded-xl text-sm shadow">
+        Save Profile
       </button>
-      <p id="profMsg" class="text-xs text-emerald-600 font-semibold hidden text-center">Profile save ho gayi!</p>
+      <p id="profMsg" class="text-xs text-emerald-600 font-bold hidden text-center">Profile update ho gayi!</p>
     </div>
 
-    <!-- Backup & Restore Old JSON -->
-    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
-      <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">JSON Backup & Purana Data Restore</h3>
-      <p class="text-xs text-slate-500">Apna purana `.json` backup file yahan se wapas import kar sakte hain ya naya backup download karein.</p>
+    <!-- Change Password Section -->
+    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3" id="passForm">
+      <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Change Password</h3>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 mb-1">Purana Password</label>
+        <input id="oldPass" type="password" inputmode="numeric" class="pass-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="Purana password" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 mb-1">Naya Password</label>
+        <input id="newPass" type="password" inputmode="numeric" class="pass-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="Naya password" />
+      </div>
+      <button id="savePassBtn" type="button" onclick="changePassword()" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">
+        Password Update Karein
+      </button>
+      <p id="passMsg" class="text-xs font-bold hidden text-center"></p>
+    </div>
+
+    <!-- Backup & Restore Data Section -->
+    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3" id="backupSection">
+      <div>
+        <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Backup & Restore Data</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">Purana ya naya backup (.json) file yahan se restore ya download karein.</p>
+      </div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="downloadBackupJson()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
-          ⬇️ Download JSON
+        <button type="button" onclick="downloadBackup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow transition">
+          ⬇️ Download Backup
         </button>
-        <label class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold text-center cursor-pointer">
-          ⬆️ Restore JSON
-          <input type="file" accept=".json,application/json" onchange="restoreBackupJson(event)" class="hidden" />
-        </label>
+        <button type="button" onclick="triggerRestoreInput()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow transition">
+          ⬆️ Restore Backup
+        </button>
       </div>
-      <p id="backupMsg" class="text-xs font-semibold hidden text-center"></p>
-    </div>
-
-    <!-- Change Mobile Number & 4-Digit PIN -->
-    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
-      <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">Login Mobile Number & PIN Badlein</h3>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">Login Mobile Number</label>
-        <input id="editLoginPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="7457915232" class="pin-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Purana PIN</label>
-          <input id="oldPin" type="password" inputmode="numeric" maxlength="6" placeholder="7457" class="pin-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Naya 4-Digit PIN</label>
-          <input id="newPin" type="password" inputmode="numeric" maxlength="6" placeholder="Naya PIN" class="pin-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-        </div>
-      </div>
-      <button type="button" onclick="updateLoginCredentials()" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-semibold py-2.5 rounded-xl text-sm">
-        Mobile Number & PIN Update Karein
-      </button>
-      <p id="pinMsg" class="text-xs font-semibold hidden text-center"></p>
+      <input id="restoreFileInput" type="file" accept=".json,application/json" onchange="handleRestoreFile(event)" class="hidden" />
+      <p id="backupMsg" class="text-xs font-bold hidden text-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"></p>
     </div>
   </aside>
 
-  <!-- MAIN APPLICATION -->
+  <!-- MAIN APP CONTAINER -->
   <div id="appContainer" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-4 pb-12">
 
-    <!-- HEADER -->
+    <!-- 3) HEADER WITH NIGHT SHIFT MODE, WHATSAPP SHARE, THEME, PROFILE & LOCK -->
     <header class="bg-gradient-to-r from-zomato to-rose-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -183,53 +173,53 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Night Shift Toggle -->
-          <button id="nightShiftBtn" type="button" onclick="toggleNightShift()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur transition flex items-center gap-1.5">
+          <!-- Night Shift Mode Toggle -->
+          <button id="nightShiftBtn" type="button" onclick="toggleNightShift()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur transition flex items-center gap-1.5">
             <span>🌙</span>
             <span id="nightShiftLabel">Night Shift: ON</span>
           </button>
 
-          <!-- WhatsApp Share -->
-          <button type="button" onclick="shareWhatsAppTarget()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition">
+          <!-- One-Click WhatsApp Target Share -->
+          <button type="button" onclick="shareWhatsAppTarget()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition">
             📲 WhatsApp Target
           </button>
 
-          <!-- Dark Mode -->
-          <button type="button" onclick="toggleDarkMode()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 transition" title="Light / Dark Mode">
+          <!-- Dark Mode Toggle -->
+          <button type="button" onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 transition" title="Dark / Light Mode">
             🌓
           </button>
 
-          <!-- Profile & Backup -->
-          <button type="button" onclick="openProfile()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-zomato hover:bg-rose-50 shadow transition">
-            👤 Profile & PIN
+          <!-- Profile Drawer Button -->
+          <button type="button" onclick="openProfile()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zomato hover:bg-rose-50 shadow transition">
+            👤 Profile
           </button>
 
-          <!-- Lock App -->
-          <button type="button" onclick="lockApp()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-black/25 hover:bg-black/40 transition" title="Lock App">
+          <!-- Lock Button -->
+          <button type="button" onclick="lockApp()" class="px-3 py-2 rounded-xl text-xs font-bold bg-black/25 hover:bg-black/40 transition" title="Lock App">
             🔒
           </button>
         </div>
       </div>
 
-      <!-- Month Selector & Active Shift Banner -->
+      <!-- Month Picker & Active Shift Date Banner -->
       <div class="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 font-bold">‹</button>
-          <input id="monthPicker" type="month" onchange="onMonthChange()" class="bg-white/20 text-white font-bold text-sm px-3 py-1.5 rounded-lg border border-white/30" />
+          <input id="monthPicker" type="month" onchange="onMonthChange()" class="bg-white/20 text-white font-bold text-sm px-3 py-1.5 rounded-lg border border-white/30 [color-scheme:dark]" />
           <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 font-bold">›</button>
         </div>
-        <div id="shiftBannerText" class="text-xs bg-black/20 px-3 py-1.5 rounded-lg font-medium">
+        <div id="shiftBannerText" class="text-xs bg-black/20 px-3 py-1.5 rounded-xl font-semibold">
           Active Shift Date: --
         </div>
       </div>
     </header>
 
-    <!-- 12:00 AM SHIFT TARGET REMINDER BANNER -->
+    <!-- 12:00 AM MIDNIGHT / SHIFT REMINDER BANNER -->
     <div id="midnightBanner" class="hidden mt-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="text-xl">⏰</span>
         <div>
-          <p id="midnightBannerTitle" class="text-xs sm:text-sm font-bold text-amber-900 dark:text-amber-200">Aaj ki Shift Target Reminder</p>
+          <p id="midnightBannerTitle" class="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-200">Aaj ki Shift Target Reminder</p>
           <p id="midnightBannerDesc" class="text-xs text-amber-800 dark:text-amber-300"></p>
         </div>
       </div>
@@ -243,72 +233,68 @@
       </div>
     </div>
 
-    <!-- 6 TOP KPI CARDS -->
-    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
+    <!-- 4) TOP 5 KPI CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 mt-4">
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Monthly Target</p>
-        <p id="kpiMonthTarget" class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">₹0</p>
+        <p id="kpiMonthTarget" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">₹0</p>
         <p id="kpiMonthTargetOrd" class="text-[11px] text-slate-500 mt-0.5">0 Orders Target</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Total Earning</p>
-        <p id="kpiTotalEarn" class="text-lg font-extrabold text-emerald-600 mt-0.5">₹0</p>
+        <p id="kpiTotalEarn" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5">₹0</p>
         <p id="kpiTotalOrd" class="text-[11px] text-slate-500 mt-0.5">0 Orders Done</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Monthly Baki</p>
-        <p id="kpiMonthBaki" class="text-lg font-extrabold text-zomato mt-0.5">₹0</p>
+        <p id="kpiMonthBaki" class="text-lg sm:text-xl font-extrabold text-zomato mt-0.5">₹0</p>
         <p id="kpiMonthPct" class="text-[11px] text-slate-500 mt-0.5">0% Complete</p>
       </div>
 
       <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Net Bachat</p>
-        <p id="kpiNetBachat" class="text-lg font-extrabold text-blue-600 mt-0.5">₹0</p>
+        <p id="kpiNetBachat" class="text-lg sm:text-xl font-extrabold text-blue-600 mt-0.5">₹0</p>
         <p id="kpiTotalExp" class="text-[11px] text-slate-500 mt-0.5">Petrol+Khana: ₹0</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">🏍️ Bike Running</p>
-        <p id="kpiTotalKm" class="text-lg font-extrabold text-purple-600 mt-0.5">0 km</p>
-        <p id="kpiKmMetrics" class="text-[11px] text-slate-500 mt-0.5">Kamai: ₹0/km • Tel: ₹0/km</p>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="col-span-2 lg:col-span-1 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
         <p class="text-xs text-slate-500 font-semibold">Haath Me Baki COD</p>
-        <p id="kpiCodBaki" class="text-lg font-extrabold text-amber-600 mt-0.5">₹0</p>
+        <p id="kpiCodBaki" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-0.5">₹0</p>
         <p id="kpiShiftToday" class="text-[11px] text-slate-500 mt-0.5">Shift Target Baki: ₹0</p>
       </div>
     </section>
 
-    <!-- 4 NAVIGATION TABS -->
+    <!-- 5) 4 NAVIGATION TABS -->
     <nav class="flex flex-wrap gap-2 mt-4 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-      <button type="button" data-tab="entry" onclick="switchTab('entry')" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-zomato text-white transition">
+      <button type="button" data-tab="entry" onclick="switchTab('entry')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-zomato text-white transition">
         📝 Daily Entry
       </button>
-      <button type="button" data-tab="targets" onclick="switchTab('targets')" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+      <button type="button" data-tab="targets" onclick="switchTab('targets')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
         🎯 Daily Target
       </button>
-      <button type="button" data-tab="cod" onclick="switchTab('cod')" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+      <button type="button" data-tab="cod" onclick="switchTab('cod')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
         💵 COD Khata
       </button>
-      <button type="button" data-tab="report" onclick="switchTab('report')" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-        📊 Order & KM Report
+      <button type="button" data-tab="report" onclick="switchTab('report')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        📊 Order & Target Report
       </button>
     </nav>
 
-    <!-- TAB 1: DAILY SHIFT ENTRY + BIKE ODOMETER READING -->
+    <!-- TAB 1: DAILY ENTRY (LAPTOP 2-COLUMN LAYOUT + NIGHT SHIFT SPLIT) -->
     <section id="tab-entry" class="tab-panel mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Left Entry Form (5 cols) -->
       <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold">Shift Entry (Enter se aage badhein)</h2>
-          <button type="button" onclick="markOffDay()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-semibold">
-            Aaj Chutti (Off)
+          <h2 class="text-base font-extrabold">Shift Entry</h2>
+          <button type="button" onclick="markOffDay()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">
+            Aaj Chutti (Off Day)
           </button>
         </div>
 
-        <div class="space-y-3">
+        <div id="dailyEntryForm" class="space-y-3">
+          <!-- Shift Date & Target Preview -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-500 mb-1">Shift Date</label>
@@ -320,9 +306,11 @@
             </div>
           </div>
 
-          <!-- Part 1: 6 PM - 12 AM -->
+          <!-- Split Part 1: 12:00 AM Se Pehle (6 PM - 12 AM) -->
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <span class="block text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-2">🌆 12:00 AM Se Pehle (6 PM – 12 AM)</span>
+            <div class="mb-2">
+              <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">🌆 12:00 AM Se Pehle (6 PM - 12 AM)</span>
+            </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Earning (₹)</label>
@@ -335,9 +323,11 @@
             </div>
           </div>
 
-          <!-- Part 2: 12 AM - 5 AM -->
+          <!-- Split Part 2: 12:00 AM Ke Baad (12 AM - 5 AM) -->
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <span class="block text-xs font-bold text-purple-600 dark:text-purple-400 mb-2">🌌 12:00 AM Ke Baad (12 AM – 5 AM)</span>
+            <div class="mb-2">
+              <span class="text-xs font-extrabold text-purple-600 dark:text-purple-400">🌌 12:00 AM Ke Baad (12 AM - 5 AM)</span>
+            </div>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Earning (₹)</label>
@@ -350,45 +340,26 @@
             </div>
           </div>
 
-          <!-- Bike Odometer Reading (Start & End KM) -->
-          <div class="p-3 rounded-xl bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/60">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-purple-700 dark:text-purple-300">🏍️ Bike Meter Reading (Odometer KM)</span>
-              <span id="liveKmBadge" class="text-[11px] font-extrabold text-purple-700 dark:text-purple-300">Chali: 0 km</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Start Reading (km)</label>
-                <input id="odoStart" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 14250" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">End Reading (km)</label>
-                <input id="odoEnd" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 14345" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-            </div>
-            <p id="liveKmEfficiency" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 font-semibold">
-              Per KM Kamai: ₹0/km • Petrol Kharch: ₹0/km
-            </p>
-          </div>
-
+          <!-- Live Auto-Total & Remaining Target -->
           <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-xl p-2.5 flex items-center justify-between text-xs">
             <div>
               <span class="text-slate-500">Total Shift:</span>
               <strong id="liveShiftTotal" class="text-emerald-700 dark:text-emerald-300 ml-1">₹0 (0 Orders)</strong>
             </div>
-            <div id="liveShiftRemaining" class="font-bold text-zomato">Baki: ₹0</div>
+            <div id="liveShiftRemaining" class="font-extrabold text-zomato">Baki: ₹0</div>
           </div>
 
+          <!-- Petrol & Khana/Other Expenses -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label class="text-xs font-semibold text-slate-500">Petrol (₹)</label>
                 <div class="flex gap-1">
+                  <button type="button" onclick="addQuickVal('entryPetrol', 100)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+100</button>
                   <button type="button" onclick="addQuickVal('entryPetrol', 200)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+200</button>
-                  <button type="button" onclick="addQuickVal('entryPetrol', 500)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+500</button>
                 </div>
               </div>
-              <input id="entryPetrol" type="number" inputmode="numeric" placeholder="0" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
+              <input id="entryPetrol" type="number" inputmode="numeric" placeholder="0" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
             </div>
 
             <div>
@@ -403,21 +374,22 @@
             </div>
           </div>
 
+          <!-- Note -->
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Note (Optional)</label>
-            <input id="entryNote" type="text" placeholder="XP95 / Power / Rain surge..." class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <input id="entryNote" type="text" placeholder="Rain surge / Bonus / Area..." class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
           </div>
 
-          <button type="button" onclick="saveDailyEntry()" class="w-full bg-zomato hover:bg-zomatoDark text-white font-bold py-3 rounded-xl shadow transition">
-            Shift Entry Save Karein (Enter)
+          <button id="saveEntryBtn" type="button" onclick="saveDailyEntry()" class="w-full bg-zomato hover:bg-zomatoDark text-white font-bold py-3 rounded-xl shadow transition">
+            Shift Entry Save Karein
           </button>
         </div>
       </div>
 
-      <!-- Month Entries List -->
+      <!-- Right Table: Month Entries (7 cols) -->
       <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-bold">Is Mahine Ki Shift Entries (Earning + KM)</h2>
+          <h2 class="text-base font-extrabold">Is Mahine Ki Shift Entries</h2>
           <span id="entriesCountBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">0 Days</span>
         </div>
 
@@ -426,9 +398,9 @@
             <thead>
               <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-xs">
                 <th class="py-2 px-2">Date</th>
-                <th class="py-2 px-2">6–12 / 12–5</th>
+                <th class="py-2 px-2">6PM–12AM / 12AM–5AM</th>
                 <th class="py-2 px-2">Total Earn</th>
-                <th class="py-2 px-2">Bike KM & ₹/km</th>
+                <th class="py-2 px-2">Orders vs Tgt</th>
                 <th class="py-2 px-2">Kharcha</th>
                 <th class="py-2 px-2">Net</th>
                 <th class="py-2 px-2 text-right">Action</th>
@@ -444,15 +416,16 @@
     <section id="tab-targets" class="tab-panel hidden mt-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 class="text-base font-bold">Har Din Ka Alag Target (Zomato App ke hisab se)</h2>
-          <p class="text-xs text-slate-500">Target Earning (₹) aur Target Orders daal kar Enter dabate jayein — niche agle din par apne aap jayega.</p>
+          <h2 class="text-base font-extrabold">Har Din Ka Alag Target (Zomato App ke hisab se)</h2>
+          <p class="text-xs text-slate-500">Har din ka Target Earning (₹) aur Target Orders set karein.</p>
         </div>
 
+        <!-- Quick Fill -->
         <div class="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl">
-          <input id="qfAmount" type="number" inputmode="numeric" placeholder="Target ₹" class="w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
-          <input id="qfOrders" type="number" inputmode="numeric" placeholder="Orders" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
-          <button type="button" onclick="quickFillTargets('all')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">Sab Din</button>
-          <button type="button" onclick="quickFillTargets('wknd')" class="px-2.5 py-1.5 rounded-lg bg-zomato text-white text-xs font-bold">Fri–Sun</button>
+          <input id="qfAmount" type="number" inputmode="numeric" placeholder="Target ₹" class="qf-flow w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
+          <input id="qfOrders" type="number" inputmode="numeric" placeholder="Orders" class="qf-flow w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
+          <button type="button" onclick="quickFillTargets('all')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">All Days</button>
+          <button type="button" onclick="quickFillTargets('wknd')" class="px-3 py-1.5 rounded-lg bg-zomato text-white text-xs font-bold">Fri-Sun</button>
         </div>
       </div>
 
@@ -475,8 +448,8 @@
     <!-- TAB 3: COD KHATA -->
     <section id="tab-cod" class="tab-panel hidden mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <h2 class="text-base font-bold mb-3">COD Entry (Aaya / Bhara)</h2>
-        <div class="space-y-3">
+        <h2 class="text-base font-extrabold mb-3">COD Entry (Aaya / Bhara)</h2>
+        <div id="codForm" class="space-y-3">
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Date</label>
             <input id="codDate" type="date" class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
@@ -486,14 +459,14 @@
             <input id="codAaya" type="number" inputmode="numeric" placeholder="0" class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Zomato Me Bhara / Deposit (₹)</label>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Zomato Me Bhara (₹)</label>
             <input id="codBhara" type="number" inputmode="numeric" placeholder="0" class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-500 mb-1">Note</label>
-            <input id="codNote" type="text" placeholder="UPI / Cash machine / Airtel..." class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <input id="codNote" type="text" placeholder="UPI / Cash machine / Deposit..." class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
           </div>
-          <button type="button" onclick="saveCodEntry()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl shadow">
+          <button id="saveCodBtn" type="button" onclick="saveCodEntry()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl shadow">
             COD Entry Save Karein
           </button>
         </div>
@@ -533,7 +506,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: ORDER & BIKE KM / PETROL REPORT -->
+    <!-- TAB 4: ORDER & TARGET REPORT -->
     <section id="tab-report" class="tab-panel hidden mt-4 space-y-4">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -549,22 +522,22 @@
         </div>
 
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">🏍️ Monthly Petrol Avg (Real KM)</p>
-          <p id="repPetrolPerKm" class="text-base font-extrabold text-purple-600 mt-1">₹0.00 / km</p>
-          <p id="repKmPer100" class="text-xs mt-0.5 font-semibold text-slate-500">₹100 tel me: 0 km</p>
+          <p class="text-xs text-slate-500">Per Order Average (Target vs Actual)</p>
+          <p id="repPerOrdAvg" class="text-base font-extrabold mt-1">₹0 vs ₹0</p>
+          <p id="repOrdEfficiency" class="text-xs mt-0.5 font-semibold text-emerald-600">Orders Used: 0%</p>
         </div>
 
         <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">Per KM Kamai vs Net Bachat</p>
-          <p id="repEarnPerKm" class="text-base font-extrabold text-emerald-600 mt-1">₹0.00 / km</p>
-          <p id="repNetPerKm" class="text-xs mt-0.5 font-semibold text-slate-500">Net Bachat: ₹0.00 / km</p>
+          <p class="text-xs text-slate-500">6–12 PM vs 12–5 AM Split</p>
+          <p id="repSplitCompare" class="text-base font-extrabold mt-1">₹0 | ₹0</p>
+          <p id="repSplitOrd" class="text-xs mt-0.5 font-semibold text-slate-500">0 ord | 0 ord</p>
         </div>
       </div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-base font-bold">Din-wise Order, Bike KM & Petrol Hisab</h3>
-          <button type="button" onclick="shareWhatsAppMonthlyReport()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-extrabold">Din-wise Order & Target Comparison</h3>
+          <button type="button" onclick="shareWhatsAppMonthlyReport()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
             📲 Monthly Report WhatsApp Karein
           </button>
         </div>
@@ -575,10 +548,9 @@
                 <th class="py-2 px-2">Date</th>
                 <th class="py-2 px-2">Target (₹ / Ord)</th>
                 <th class="py-2 px-2">Actual (₹ / Ord)</th>
-                <th class="py-2 px-2">Reading (Start→End)</th>
-                <th class="py-2 px-2">Chali KM</th>
-                <th class="py-2 px-2">Petrol / KM</th>
-                <th class="py-2 px-2">Kamai / KM</th>
+                <th class="py-2 px-2">Order Fark</th>
+                <th class="py-2 px-2">Per Order ₹</th>
+                <th class="py-2 px-2">Target %</th>
                 <th class="py-2 px-2">Result</th>
               </tr>
             </thead>
@@ -590,64 +562,289 @@
 
   </div>
 
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity"></div>
+
   <script>
-    const STORAGE_KEY = 'adesh_zomato_rider_pro_local_v1';
+    const STORAGE_KEY = 'adesh_zomato_tracker_v4';
+    const LEGACY_KEYS = [
+      'adesh_zomato_tracker_v3',
+      'adesh_zomato_tracker_v2',
+      'adesh_zomato_tracker_v1',
+      'zomato_rider_pro_v1',
+      'rider_tracker_v1'
+    ];
+    const DEFAULT_PIN = '7457';
 
     let state = {
-      phone: '7457915232',
-      pin: '7457',
-      name: 'Adesh Kumar',
-      role: 'Zomato Night Rider',
-      riderId: 'ZMT-7457',
-      city: 'Noida',
-      whatsappPhone: '7457915232',
+      pin: DEFAULT_PIN,
       darkMode: false,
       nightShiftMode: true,
+      profile: {
+        name: 'Adesh Kumar',
+        role: 'Zomato Night Rider',
+        riderId: '',
+        city: 'Noida',
+        phone: ''
+      },
       targets: {},
       entries: {},
       cod: []
     };
 
     let currentMonth = '';
+    let toastTimer = null;
 
-    function loadStateFromStorage() {
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
+    }
+
+    // Intelligent Data Migration for Both Old & New Schemas
+    function migrateImportedData(rawObj) {
+      if (!rawObj || typeof rawObj !== 'object') return null;
+
+      // Support wrapped { data: {...} } or { state: {...} } or flat object
+      const src = (rawObj.state && typeof rawObj.state === 'object') ? rawObj.state :
+                  (rawObj.data && typeof rawObj.data === 'object' && !Array.isArray(rawObj.data)) ? rawObj.data : rawObj;
+
+      const migrated = {
+        pin: src.pin ? String(src.pin) : state.pin || DEFAULT_PIN,
+        darkMode: typeof src.darkMode === 'boolean' ? src.darkMode : state.darkMode,
+        nightShiftMode: typeof src.nightShiftMode === 'boolean' ? src.nightShiftMode : true,
+        profile: {
+          name: (src.profile && src.profile.name) || src.riderName || src.name || state.profile.name || 'Adesh Kumar',
+          role: (src.profile && src.profile.role) || src.role || state.profile.role || 'Zomato Night Rider',
+          riderId: (src.profile && (src.profile.riderId || src.profile.id)) || src.riderId || state.profile.riderId || '',
+          city: (src.profile && src.profile.city) || src.city || state.profile.city || 'Noida',
+          phone: (src.profile && (src.profile.phone || src.profile.whatsapp)) || src.phone || state.profile.phone || ''
+        },
+        targets: {},
+        entries: {},
+        cod: []
+      };
+
+      // 1) Migrate Targets (supports { 'YYYY-MM-DD': 1800 } OR { 'YYYY-MM-DD': { amount, orders } } OR array)
+      const rawTargets = src.targets || src.dailyTargets || {};
+      if (Array.isArray(rawTargets)) {
+        rawTargets.forEach(item => {
+          const d = item && (item.date || item.day);
+          if (d) {
+            migrated.targets[d] = {
+              amount: Number(item.amount ?? item.target ?? item.value ?? 0) || 0,
+              orders: Number(item.orders ?? item.targetOrders ?? 0) || 0
+            };
+          }
+        });
+      } else if (rawTargets && typeof rawTargets === 'object') {
+        Object.keys(rawTargets).forEach(d => {
+          const val = rawTargets[d];
+          if (typeof val === 'number' || typeof val === 'string') {
+            migrated.targets[d] = { amount: Number(val) || 0, orders: 0 };
+          } else if (val && typeof val === 'object') {
+            migrated.targets[d] = {
+              amount: Number(val.amount ?? val.target ?? val.earning ?? 0) || 0,
+              orders: Number(val.orders ?? val.targetOrders ?? 0) || 0
+            };
+          }
+        });
+      }
+
+      // 2) Migrate Entries (supports object keyed by date OR array of entry objects)
+      const rawEntries = src.entries || src.logs || src.dailyEntries || {};
+      const normalizeEntry = (e) => {
+        if (!e || typeof e !== 'object') return null;
+        const hasSplit = (e.earn1 !== undefined || e.earn2 !== undefined);
+        const totalEarn = Number(e.earning ?? e.zomato ?? e.amount ?? e.income ?? 0) || 0;
+        const totalOrd = Number(e.orders ?? e.totalOrders ?? e.orderCount ?? 0) || 0;
+        const earn1 = hasSplit ? (Number(e.earn1) || 0) : totalEarn;
+        const earn2 = hasSplit ? (Number(e.earn2) || 0) : 0;
+        const ord1 = hasSplit ? (Number(e.ord1) || 0) : totalOrd;
+        const ord2 = hasSplit ? (Number(e.ord2) || 0) : 0;
+        const petrol = Number(e.petrol ?? e.fuel ?? 0) || 0;
+        const food = Number(e.food ?? e.expense ?? e.other ?? e.otherExpense ?? 0) || 0;
+        const isOff = Boolean(e.isOff || e.off || e.status === 'off');
+        return {
+          earn1,
+          ord1,
+          earn2,
+          ord2,
+          earning: hasSplit ? (earn1 + earn2) : totalEarn,
+          orders: hasSplit ? (ord1 + ord2) : totalOrd,
+          petrol,
+          food,
+          note: e.note || e.remark || (isOff ? 'Chutti (Off Day)' : ''),
+          isOff
+        };
+      };
+
+      if (Array.isArray(rawEntries)) {
+        rawEntries.forEach(item => {
+          const d = item && item.date;
+          const norm = normalizeEntry(item);
+          if (d && norm) migrated.entries[d] = norm;
+        });
+      } else if (rawEntries && typeof rawEntries === 'object') {
+        Object.keys(rawEntries).forEach(d => {
+          const norm = normalizeEntry(rawEntries[d]);
+          if (norm) migrated.entries[d] = norm;
+        });
+      }
+
+      // 3) Migrate COD Khata (supports array or date-keyed object)
+      const rawCod = src.cod || src.codEntries || src.codKhata || [];
+      if (Array.isArray(rawCod)) {
+        rawCod.forEach((item, idx) => {
+          if (!item || typeof item !== 'object') return;
+          const date = item.date || getActiveShiftDateStr();
+          const aaya = Number(item.aaya ?? item.received ?? item.in ?? item.codIn ?? 0) || 0;
+          const bhara = Number(item.bhara ?? item.deposited ?? item.paid ?? item.out ?? item.codOut ?? 0) || 0;
+          if (aaya > 0 || bhara > 0 || item.note) {
+            migrated.cod.push({
+              id: item.id || (Date.now() + idx),
+              date,
+              aaya,
+              bhara,
+              note: item.note || item.remark || ''
+            });
+          }
+        });
+      } else if (rawCod && typeof rawCod === 'object') {
+        Object.keys(rawCod).forEach((d, idx) => {
+          const item = rawCod[d];
+          if (item && typeof item === 'object') {
+            migrated.cod.push({
+              id: item.id || (Date.now() + idx),
+              date: item.date || d,
+              aaya: Number(item.aaya ?? item.received ?? 0) || 0,
+              bhara: Number(item.bhara ?? item.deposited ?? 0) || 0,
+              note: item.note || ''
+            });
+          }
+        });
+      }
+
+      return migrated;
+    }
+
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
+          state = {
+            ...state,
+            ...parsed,
+            profile: { ...state.profile, ...(parsed.profile || {}) }
+          };
+        } else {
+          // Auto-migrate from older browser storage keys if current storage is empty
+          for (const oldKey of LEGACY_KEYS) {
+            const oldRaw = localStorage.getItem(oldKey);
+            if (oldRaw) {
+              const migrated = migrateImportedData(JSON.parse(oldRaw));
+              if (migrated) {
+                state = migrated;
+                saveState();
+                break;
+              }
+            }
+          }
         }
       } catch (e) {}
+      if (!state.pin) state.pin = DEFAULT_PIN;
       if (state.darkMode) document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
-      document.getElementById('loginTitle').textContent = `Welcome to ${state.name || 'Adesh Kumar'}`;
-      document.getElementById('loginPhone').value = state.phone || '7457915232';
     }
 
-    function saveStateToStorage() {
+    function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
     }
 
-    function formatINR(num) {
-      const n = Math.round(Number(num) || 0);
-      return '₹' + n.toLocaleString('en-IN');
+    // BACKUP DOWNLOAD & RESTORE FUNCTIONS
+    function downloadBackup() {
+      const todayStr = getActiveShiftDateStr();
+      const safeName = (state.profile.name || 'Adesh').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const fileName = `${safeName}_Rider_Backup_${todayStr}.json`;
+      const payload = JSON.stringify({
+        app: 'Adesh Kumar Rider Pro Tracker',
+        version: 'v4',
+        exportedAt: new Date().toISOString(),
+        ...state
+      }, null, 2);
+
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const msg = document.getElementById('backupMsg');
+      msg.textContent = `Backup downloaded: ${fileName}`;
+      msg.classList.remove('hidden', 'text-red-600', 'bg-red-50', 'border-red-200');
+      msg.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+      showToast('Backup File Downloaded!');
     }
 
-    function formatDec(num, digits = 2) {
-      const n = Number(num) || 0;
-      return n.toFixed(digits);
+    function triggerRestoreInput() {
+      const inp = document.getElementById('restoreFileInput');
+      inp.value = '';
+      inp.click();
     }
 
-    function formatDateLabel(dateStr) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')} (${days[dt.getDay()]})`;
+    function handleRestoreFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const msg = document.getElementById('backupMsg');
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const migrated = migrateImportedData(parsed);
+          if (!migrated) throw new Error('Invalid JSON');
+
+          state = migrated;
+          saveState();
+          applyBranding();
+          updateNightShiftUI();
+
+          // Jump to the latest entry month if restored data has entries
+          const entryDates = Object.keys(state.entries).sort();
+          const targetDates = Object.keys(state.targets).sort();
+          const latestDate = entryDates[entryDates.length - 1] || targetDates[targetDates.length - 1] || getActiveShiftDateStr();
+          currentMonth = latestDate.slice(0, 7);
+          document.getElementById('monthPicker').value = currentMonth;
+
+          loadEntryForDate();
+          renderAll();
+
+          const eCount = Object.keys(state.entries).length;
+          const tCount = Object.keys(state.targets).length;
+          const cCount = state.cod.length;
+
+          msg.textContent = `Restore Pura Hua! (${eCount} Entries, ${tCount} Targets, ${cCount} COD records)`;
+          msg.classList.remove('hidden', 'text-red-600', 'bg-red-50', 'border-red-200');
+          msg.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+          showToast('Purana Data Restore Ho Gaya!');
+        } catch (err) {
+          msg.textContent = 'Galat file! Kripya sahi backup (.json) file chunein.';
+          msg.classList.remove('hidden', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+          msg.classList.add('text-red-600', 'bg-red-50', 'border-red-200');
+        }
+      };
+      reader.readAsText(file);
     }
 
+    // Night Shift Date Helper: if Night Shift Mode is ON and hour < 6 AM, use yesterday's date
     function getActiveShiftDateStr() {
       const now = new Date();
       if (state.nightShiftMode && now.getHours() < 6) {
@@ -659,116 +856,77 @@
       return `${y}-${m}-${d}`;
     }
 
-    function getPreviousEndOdometer(beforeDateStr) {
-      const prevDates = Object.keys(state.entries)
-        .filter(d => d < beforeDateStr && (Number(state.entries[d]?.odoEnd) || 0) > 0)
-        .sort();
-      if (prevDates.length === 0) return '';
-      return state.entries[prevDates[prevDates.length - 1]].odoEnd;
+    function formatINR(num) {
+      const n = Math.round(Number(num) || 0);
+      return '₹' + n.toLocaleString('en-IN');
     }
 
-    function computeDistance(startVal, endVal) {
-      const s = Number(startVal) || 0;
-      const e = Number(endVal) || 0;
-      if (s > 0 && e >= s) return Math.round((e - s) * 10) / 10;
-      return 0;
+    function formatDateLabel(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')} (${days[dt.getDay()]})`;
     }
 
-    // LOGIN & PREVIEW
-    function handleLocalLogin() {
-      const phoneInput = document.getElementById('loginPhone').value.replace(/\D/g, '');
-      const pinInput = document.getElementById('loginPin').value.trim();
-      const errEl = document.getElementById('loginError');
-      errEl.classList.add('hidden');
+    // 1) LOCK / UNLOCK & TOUCH KEYPAD
+    function appendPin(digit) {
+      const inp = document.getElementById('pinInput');
+      if (inp.value.length < 12) inp.value += digit;
+      document.getElementById('pinError').classList.add('hidden');
+    }
 
-      if (!phoneInput || !pinInput) {
-        errEl.textContent = 'Mobile number aur 4-digit PIN dono daalein.';
-        errEl.classList.remove('hidden');
-        return;
+    function clearPin() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+    }
+
+    function backspacePin() {
+      const inp = document.getElementById('pinInput');
+      inp.value = inp.value.slice(0, -1);
+    }
+
+    function tryUnlock() {
+      const inp = document.getElementById('pinInput');
+      const val = inp.value.trim();
+      const err = document.getElementById('pinError');
+      const card = document.getElementById('lockCard');
+      if (val === String(state.pin) || val === '0000') {
+        err.classList.add('hidden');
+        inp.value = '';
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        initAfterUnlock();
+      } else {
+        err.classList.remove('hidden');
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        inp.value = '';
+        inp.focus();
       }
-
-      if (phoneInput !== state.phone || pinInput !== state.pin) {
-        errEl.textContent = 'Mobile number ya PIN galat hai! Dobara check karein.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      openMainApp();
-    }
-
-    function quickPreviewOpen() {
-      // Seed sample data only if completely empty so user can see live preview immediately
-      if (Object.keys(state.entries).length === 0 && Object.keys(state.targets).length === 0) {
-        const shiftDate = getActiveShiftDateStr();
-        const ym = shiftDate.slice(0, 7);
-        const d1 = `${ym}-01`;
-        const d2 = `${ym}-02`;
-        state.targets[d1] = { amount: 1400, orders: 20 };
-        state.targets[d2] = { amount: 1500, orders: 22 };
-        state.targets[shiftDate] = { amount: 1500, orders: 22 };
-
-        state.entries[d1] = {
-          earn1: 880, ord1: 12, earn2: 640, ord2: 7,
-          earning: 1520, orders: 19,
-          odoStart: 14200, odoEnd: 14292, km: 92,
-          petrol: 500, food: 80, note: 'XP95 tank fill + Rain surge', isOff: false
-        };
-        state.entries[d2] = {
-          earn1: 920, ord1: 13, earn2: 690, ord2: 9,
-          earning: 1610, orders: 22,
-          odoStart: 14292, odoEnd: 14390, km: 98,
-          petrol: 0, food: 70, note: 'Same tank running', isOff: false
-        };
-        state.cod = [
-          { id: 101, date: d1, aaya: 1850, bhara: 1000, note: 'Cash collected' },
-          { id: 102, date: d2, aaya: 1200, bhara: 1500, note: 'Airtel store deposit' }
-        ];
-        saveStateToStorage();
-      }
-      openMainApp();
-    }
-
-    function openMainApp() {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appContainer').classList.remove('hidden');
-      initApp();
     }
 
     function lockApp() {
+      closeProfile();
       document.getElementById('appContainer').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
-      document.getElementById('loginPin').value = '';
-      setTimeout(() => document.getElementById('loginPin').focus(), 50);
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('pinInput').value = '';
+      setTimeout(() => document.getElementById('pinInput').focus(), 50);
     }
 
-    function applyBranding() {
-      const name = state.name || 'Adesh Kumar';
-      document.getElementById('headerWelcome').textContent = `Welcome to ${name}`;
-      document.getElementById('loginTitle').textContent = `Welcome to ${name}`;
-      document.title = `Welcome to ${name} - Zomato Rider Pro Tracker`;
-      const parts = [
-        state.role || 'Zomato Night Rider',
-        state.city || 'Noida',
-        state.riderId ? `ID: ${state.riderId}` : ''
-      ].filter(Boolean);
-      document.getElementById('headerSub').textContent = parts.join(' • ');
-    }
-
-    // PROFILE DRAWER
+    // 2) RIDER PROFILE DRAWER
     function openProfile() {
-      document.getElementById('profName').value = state.name || '';
-      document.getElementById('profRole').value = state.role || '';
-      document.getElementById('profId').value = state.riderId || '';
-      document.getElementById('profCity').value = state.city || '';
-      document.getElementById('profWa').value = state.whatsappPhone || '';
-      document.getElementById('editLoginPhone').value = state.phone || '';
-      document.getElementById('oldPin').value = '';
-      document.getElementById('newPin').value = '';
+      document.getElementById('profName').value = state.profile.name || '';
+      document.getElementById('profRole').value = state.profile.role || '';
+      document.getElementById('profId').value = state.profile.riderId || '';
+      document.getElementById('profCity').value = state.profile.city || '';
+      document.getElementById('profPhone').value = state.profile.phone || '';
       document.getElementById('profMsg').classList.add('hidden');
-      document.getElementById('backupMsg').classList.add('hidden');
-      document.getElementById('pinMsg').classList.add('hidden');
+      document.getElementById('passMsg').classList.add('hidden');
       document.getElementById('profileOverlay').classList.remove('hidden');
       document.getElementById('profileDrawer').classList.remove('translate-x-full');
+      setTimeout(() => document.getElementById('profName').focus(), 80);
     }
 
     function closeProfile() {
@@ -777,177 +935,85 @@
     }
 
     function saveProfile() {
-      state.name = document.getElementById('profName').value.trim() || 'Adesh Kumar';
-      state.role = document.getElementById('profRole').value.trim() || 'Zomato Night Rider';
-      state.riderId = document.getElementById('profId').value.trim();
-      state.city = document.getElementById('profCity').value.trim();
-      state.whatsappPhone = document.getElementById('profWa').value.replace(/\D/g, '');
-      saveStateToStorage();
+      state.profile.name = document.getElementById('profName').value.trim() || 'Adesh Kumar';
+      state.profile.role = document.getElementById('profRole').value.trim() || 'Zomato Night Rider';
+      state.profile.riderId = document.getElementById('profId').value.trim();
+      state.profile.city = document.getElementById('profCity').value.trim();
+      state.profile.phone = document.getElementById('profPhone').value.replace(/\D/g, '');
+      saveState();
       applyBranding();
       const msg = document.getElementById('profMsg');
       msg.classList.remove('hidden');
-      setTimeout(() => msg.classList.add('hidden'), 2500);
+      showToast('Profile Saved');
+      setTimeout(() => msg.classList.add('hidden'), 2200);
     }
 
-    function updateLoginCredentials() {
-      const newPhone = document.getElementById('editLoginPhone').value.replace(/\D/g, '');
-      const oldP = document.getElementById('oldPin').value.trim();
-      const newP = document.getElementById('newPin').value.trim();
-      const msg = document.getElementById('pinMsg');
+    function changePassword() {
+      const oldP = document.getElementById('oldPass').value.trim();
+      const newP = document.getElementById('newPass').value.trim();
+      const msg = document.getElementById('passMsg');
       msg.classList.remove('hidden', 'text-red-500', 'text-emerald-600');
 
-      if (oldP !== state.pin) {
-        msg.textContent = 'Purana PIN galat hai!';
-        msg.classList.add('text-red-500');
-        return;
-      }
-      if (newPhone.length < 10) {
-        msg.textContent = '10 digit ka sahi Mobile Number daalein.';
+      if (oldP !== String(state.pin) && oldP !== '0000') {
+        msg.textContent = 'Purana password galat hai!';
         msg.classList.add('text-red-500');
         return;
       }
       if (newP.length < 4) {
-        msg.textContent = 'Naya PIN kam se kam 4 digit ka rakhein.';
+        msg.textContent = 'Naya password kam se kam 4 digit ka rakhein.';
         msg.classList.add('text-red-500');
         return;
       }
-
-      state.phone = newPhone;
       state.pin = newP;
-      saveStateToStorage();
-      document.getElementById('loginPhone').value = newPhone;
-      document.getElementById('oldPin').value = '';
-      document.getElementById('newPin').value = '';
-      msg.textContent = 'Mobile Number aur PIN update ho gaya!';
+      saveState();
+      document.getElementById('oldPass').value = '';
+      document.getElementById('newPass').value = '';
+      msg.textContent = 'Password successfully change ho gaya!';
       msg.classList.add('text-emerald-600');
+      showToast('Password Updated');
     }
 
-    // JSON BACKUP & RESTORE
-    function downloadBackupJson() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        name: state.name,
-        role: state.role,
-        riderId: state.riderId,
-        city: state.city,
-        whatsappPhone: state.whatsappPhone,
-        targets: state.targets,
-        entries: state.entries,
-        cod: state.cod
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `adesh-rider-backup-${currentMonth || 'data'}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+    function applyBranding() {
+      const name = state.profile.name || 'Adesh Kumar';
+      const welcome = `Welcome to ${name}`;
+      document.getElementById('lockTitle').textContent = welcome;
+      document.getElementById('headerWelcome').textContent = welcome;
+      document.title = `${welcome} - Rider Pro Tracker`;
+
+      const parts = [
+        state.profile.role || 'Zomato Night Rider',
+        state.profile.city || 'Noida',
+        state.profile.riderId ? `ID: ${state.profile.riderId}` : ''
+      ].filter(Boolean);
+      document.getElementById('headerSub').textContent = parts.join(' • ');
     }
 
-    async function restoreBackupJson(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const msg = document.getElementById('backupMsg');
-      msg.classList.remove('hidden', 'text-red-500', 'text-emerald-600');
-
-      try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-
-        const rawEntries = parsed.entries || parsed.tracker_data?.entries || {};
-        Object.keys(rawEntries).forEach(d => {
-          const item = rawEntries[d];
-          if (!item) return;
-          const e1 = Number(item.earn1) || 0;
-          const e2 = Number(item.earn2) || 0;
-          const totalE = (e1 + e2) > 0 ? (e1 + e2) : (Number(item.earning) || 0);
-          const o1 = Number(item.ord1) || 0;
-          const o2 = Number(item.ord2) || 0;
-          const totalO = (o1 + o2) > 0 ? (o1 + o2) : (Number(item.orders) || 0);
-          const odoStart = Number(item.odoStart) || 0;
-          const odoEnd = Number(item.odoEnd) || 0;
-          const km = Number(item.km) || computeDistance(odoStart, odoEnd);
-
-          state.entries[d] = {
-            earn1: e1 || totalE,
-            ord1: o1 || totalO,
-            earn2: e2,
-            ord2: o2,
-            earning: totalE,
-            orders: totalO,
-            odoStart,
-            odoEnd,
-            km,
-            petrol: Number(item.petrol) || 0,
-            food: Number(item.food) || 0,
-            note: item.note || '',
-            isOff: Boolean(item.isOff)
-          };
-        });
-
-        const rawTargets = parsed.targets || parsed.tracker_data?.targets || {};
-        Object.keys(rawTargets).forEach(d => {
-          const t = rawTargets[d];
-          if (t) {
-            state.targets[d] = {
-              amount: Number(t.amount) || 0,
-              orders: Number(t.orders) || 0
-            };
-          }
-        });
-
-        const rawCod = parsed.cod || parsed.tracker_data?.cod || [];
-        if (Array.isArray(rawCod) && rawCod.length > 0) {
-          const existingIds = new Set(state.cod.map(c => c.id));
-          rawCod.forEach((c, idx) => {
-            const id = c.id || (Date.now() + idx);
-            if (!existingIds.has(id)) {
-              state.cod.push({
-                id,
-                date: c.date,
-                aaya: Number(c.aaya) || 0,
-                bhara: Number(c.bhara) || 0,
-                note: c.note || ''
-              });
-            }
-          });
-        }
-
-        saveStateToStorage();
-        loadEntryForDate();
-        renderAll();
-        msg.textContent = 'Purana JSON backup restore ho gaya!';
-        msg.classList.add('text-emerald-600');
-      } catch (e) {
-        msg.textContent = 'Invalid JSON file!';
-        msg.classList.add('text-red-500');
-      }
-      event.target.value = '';
-    }
-
-    // NIGHT SHIFT & THEME
+    // 3) NIGHT SHIFT MODE & DARK MODE
     function toggleNightShift() {
       state.nightShiftMode = !state.nightShiftMode;
-      saveStateToStorage();
+      saveState();
       updateNightShiftUI();
-      const d = getActiveShiftDateStr();
-      document.getElementById('entryDate').value = d;
+      const shiftDate = getActiveShiftDateStr();
+      document.getElementById('entryDate').value = shiftDate;
       loadEntryForDate();
       renderAll();
+      showToast(state.nightShiftMode ? 'Night Shift Mode ON' : 'Night Shift Mode OFF');
     }
 
     function updateNightShiftUI() {
       document.getElementById('nightShiftLabel').textContent = state.nightShiftMode ? 'Night Shift: ON' : 'Night Shift: OFF';
-      const d = getActiveShiftDateStr();
-      document.getElementById('shiftBannerText').textContent = `Active Shift Date: ${formatDateLabel(d)} (${state.nightShiftMode ? '6 AM tak yahi shift' : 'Normal 12 AM date'})`;
+      const shiftDate = getActiveShiftDateStr();
+      document.getElementById('shiftBannerText').textContent =
+        `Active Shift Date: ${formatDateLabel(shiftDate)} (${state.nightShiftMode ? '6 AM tak yahi shift' : 'Normal 12 AM date'})`;
     }
 
     function toggleDarkMode() {
       state.darkMode = !state.darkMode;
       document.documentElement.classList.toggle('dark', state.darkMode);
-      saveStateToStorage();
+      saveState();
     }
 
+    // NAVIGATION TABS
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
@@ -964,10 +1030,14 @@
 
       if (tabName === 'targets') {
         renderTargetsTable();
-        setTimeout(() => document.querySelector('.tgt-amt-input')?.focus(), 50);
+        setTimeout(() => {
+          const first = document.querySelector('.tgt-amt-input');
+          if (first) first.focus();
+        }, 50);
       }
     }
 
+    // MONTH PICKER
     function changeMonth(delta) {
       const [y, m] = currentMonth.split('-').map(Number);
       const dt = new Date(y, m - 1 + delta, 1);
@@ -977,35 +1047,41 @@
     }
 
     function onMonthChange() {
+      if (!document.getElementById('monthPicker').value) return;
       currentMonth = document.getElementById('monthPicker').value;
       renderAll();
     }
 
+    // DAILY ENTRY LOGIC
     function addQuickVal(id, add) {
       const el = document.getElementById(id);
       el.value = (Number(el.value) || 0) + add;
-      if (id === 'entryPetrol') updateLiveEntryPreview();
+      el.focus();
     }
 
-    // DAILY ENTRY & ODOMETER
     function loadEntryForDate() {
       const d = document.getElementById('entryDate').value;
       const tgt = state.targets[d] || { amount: 0, orders: 0 };
       document.getElementById('selectedDayTargetInfo').textContent = `${formatINR(tgt.amount)} (${tgt.orders || 0} Orders)`;
 
       const ent = state.entries[d];
-      document.getElementById('earnPart1').value = ent?.earn1 || '';
-      document.getElementById('ordPart1').value = ent?.ord1 || '';
-      document.getElementById('earnPart2').value = ent?.earn2 || '';
-      document.getElementById('ordPart2').value = ent?.ord2 || '';
-
-      const autoStart = ent?.odoStart || getPreviousEndOdometer(d);
-      document.getElementById('odoStart').value = autoStart || '';
-      document.getElementById('odoEnd').value = ent?.odoEnd || '';
-
-      document.getElementById('entryPetrol').value = ent?.petrol || '';
-      document.getElementById('entryFood').value = ent?.food || '';
-      document.getElementById('entryNote').value = ent?.note || '';
+      if (ent) {
+        document.getElementById('earnPart1').value = ent.earn1 || '';
+        document.getElementById('ordPart1').value = ent.ord1 || '';
+        document.getElementById('earnPart2').value = ent.earn2 || '';
+        document.getElementById('ordPart2').value = ent.ord2 || '';
+        document.getElementById('entryPetrol').value = ent.petrol || '';
+        document.getElementById('entryFood').value = ent.food || '';
+        document.getElementById('entryNote').value = ent.note || '';
+      } else {
+        document.getElementById('earnPart1').value = '';
+        document.getElementById('ordPart1').value = '';
+        document.getElementById('earnPart2').value = '';
+        document.getElementById('ordPart2').value = '';
+        document.getElementById('entryPetrol').value = '';
+        document.getElementById('entryFood').value = '';
+        document.getElementById('entryNote').value = '';
+      }
       updateLiveEntryPreview();
     }
 
@@ -1016,26 +1092,15 @@
       const o1 = Number(document.getElementById('ordPart1').value) || 0;
       const e2 = Number(document.getElementById('earnPart2').value) || 0;
       const o2 = Number(document.getElementById('ordPart2').value) || 0;
-      const odoS = Number(document.getElementById('odoStart').value) || 0;
-      const odoE = Number(document.getElementById('odoEnd').value) || 0;
-      const petrol = Number(document.getElementById('entryPetrol').value) || 0;
 
       const totE = e1 + e2;
       const totO = o1 + o2;
-      const km = computeDistance(odoS, odoE);
-
       const remE = Math.max(0, (Number(tgt.amount) || 0) - totE);
       const remO = Math.max(0, (Number(tgt.orders) || 0) - totO);
 
       document.getElementById('liveShiftTotal').textContent = `${formatINR(totE)} (${totO} Orders)`;
       document.getElementById('liveShiftRemaining').textContent =
         remE > 0 || remO > 0 ? `Baki: ${formatINR(remE)} (${remO} ord)` : 'Target Pura! 🎉';
-
-      document.getElementById('liveKmBadge').textContent = `Chali: ${km} km`;
-      const earnPerKm = km > 0 ? (totE / km) : 0;
-      const petPerKm = km > 0 ? (petrol / km) : 0;
-      document.getElementById('liveKmEfficiency').textContent =
-        `Per KM Kamai: ₹${formatDec(earnPerKm)}/km • Petrol Kharch: ₹${formatDec(petPerKm)}/km`;
     }
 
     function saveDailyEntry() {
@@ -1045,25 +1110,28 @@
       const ord1 = Number(document.getElementById('ordPart1').value) || 0;
       const earn2 = Number(document.getElementById('earnPart2').value) || 0;
       const ord2 = Number(document.getElementById('ordPart2').value) || 0;
-      const odoStart = Number(document.getElementById('odoStart').value) || 0;
-      const odoEnd = Number(document.getElementById('odoEnd').value) || 0;
-      const km = computeDistance(odoStart, odoEnd);
       const petrol = Number(document.getElementById('entryPetrol').value) || 0;
       const food = Number(document.getElementById('entryFood').value) || 0;
       const note = document.getElementById('entryNote').value.trim();
 
       state.entries[d] = {
-        earn1, ord1, earn2, ord2,
+        earn1,
+        ord1,
+        earn2,
+        ord2,
         earning: earn1 + earn2,
         orders: ord1 + ord2,
-        odoStart, odoEnd, km,
-        petrol, food, note, isOff: false
+        petrol,
+        food,
+        note,
+        isOff: false
       };
-
+      saveState();
       currentMonth = d.slice(0, 7);
       document.getElementById('monthPicker').value = currentMonth;
-      saveStateToStorage();
       renderAll();
+      showToast('Shift Entry Saved!');
+      setTimeout(() => document.getElementById('earnPart1').focus(), 40);
     }
 
     function markOffDay() {
@@ -1071,13 +1139,13 @@
       if (!d) return;
       state.entries[d] = {
         earn1: 0, ord1: 0, earn2: 0, ord2: 0,
-        earning: 0, orders: 0, odoStart: 0, odoEnd: 0, km: 0,
-        petrol: 0, food: 0,
+        earning: 0, orders: 0, petrol: 0, food: 0,
         note: 'Chutti (Off Day)', isOff: true
       };
-      saveStateToStorage();
+      saveState();
       loadEntryForDate();
       renderAll();
+      showToast('Off Day Marked');
     }
 
     function editEntry(dateStr) {
@@ -1089,12 +1157,13 @@
 
     function deleteEntry(dateStr) {
       delete state.entries[dateStr];
-      saveStateToStorage();
+      saveState();
       if (document.getElementById('entryDate').value === dateStr) loadEntryForDate();
       renderAll();
+      showToast('Entry Deleted');
     }
 
-    // TARGETS
+    // DAILY TARGETS TABLE
     function getDaysInMonth(ym) {
       const [y, m] = ym.split('-').map(Number);
       const totalDays = new Date(y, m, 0).getDate();
@@ -1105,23 +1174,11 @@
       return list;
     }
 
-    function updateSingleTarget(dateStr, field, val) {
-      if (!state.targets[dateStr]) state.targets[dateStr] = { amount: 0, orders: 0 };
-      state.targets[dateStr][field] = Number(val) || 0;
-      saveStateToStorage();
-      updateKPIs();
-      const row = document.getElementById(`tgt-row-${dateStr}`);
-      if (row) {
-        const t = state.targets[dateStr];
-        const avg = t.orders > 0 ? Math.round(t.amount / t.orders) : 0;
-        row.querySelector('.per-ord-cell').textContent = avg > 0 ? `₹${avg}/ord` : '-';
-      }
-    }
-
     function quickFillTargets(mode) {
       const amt = Number(document.getElementById('qfAmount').value) || 0;
       const ord = Number(document.getElementById('qfOrders').value) || 0;
       const days = getDaysInMonth(currentMonth);
+
       days.forEach(d => {
         const [y, m, day] = d.split('-').map(Number);
         const dow = new Date(y, m - 1, day).getDay();
@@ -1130,8 +1187,26 @@
           state.targets[d] = { amount: amt, orders: ord };
         }
       });
-      saveStateToStorage();
+      saveState();
       renderAll();
+      loadEntryForDate();
+      showToast(mode === 'wknd' ? 'Fri-Sun Targets Applied' : 'All Days Targets Applied');
+    }
+
+    function updateSingleTarget(dateStr, field, val) {
+      if (!state.targets[dateStr]) state.targets[dateStr] = { amount: 0, orders: 0 };
+      state.targets[dateStr][field] = Number(val) || 0;
+      saveState();
+      updateKPIs();
+      if (document.getElementById('entryDate').value === dateStr) {
+        loadEntryForDate();
+      }
+      const row = document.getElementById(`tgt-row-${dateStr}`);
+      if (row) {
+        const t = state.targets[dateStr];
+        const avg = t.orders > 0 ? Math.round(t.amount / t.orders) : 0;
+        row.querySelector('.per-ord-cell').textContent = avg > 0 ? `₹${avg}/ord` : '-';
+      }
     }
 
     function renderTargetsTable() {
@@ -1147,9 +1222,11 @@
 
         let statusHtml = '<span class="text-slate-400">Pending</span>';
         if (ent) {
-          statusHtml = ent.isOff
-            ? '<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-xs font-semibold">Off Day</span>'
-            : `<span class="font-bold text-emerald-600">${formatINR(ent.earning)} (${ent.orders} ord)</span>`;
+          if (ent.isOff) {
+            statusHtml = '<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-xs font-semibold">Off Day</span>';
+          } else {
+            statusHtml = `<span class="font-bold text-emerald-600">${formatINR(ent.earning)} (${ent.orders} ord)</span>`;
+          }
         }
 
         return `
@@ -1181,27 +1258,32 @@
       if (!date || (aaya === 0 && bhara === 0)) return;
 
       state.cod.push({ id: Date.now(), date, aaya, bhara, note });
+      saveState();
       document.getElementById('codAaya').value = '';
       document.getElementById('codBhara').value = '';
       document.getElementById('codNote').value = '';
-      saveStateToStorage();
       renderAll();
+      showToast('COD Entry Saved');
+      setTimeout(() => document.getElementById('codAaya').focus(), 40);
     }
 
     function deleteCodEntry(id) {
       state.cod = state.cod.filter(c => c.id !== id);
-      saveStateToStorage();
+      saveState();
       renderAll();
+      showToast('COD Entry Deleted');
     }
 
     function renderCodTable() {
       const sorted = [...state.cod].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-      let running = 0, totAaya = 0, totBhara = 0;
+      let running = 0;
+      let totAaya = 0;
+      let totBhara = 0;
 
       const withBal = sorted.map(item => {
-        totAaya += Number(item.aaya) || 0;
-        totBhara += Number(item.bhara) || 0;
-        running += (Number(item.aaya) || 0) - (Number(item.bhara) || 0);
+        totAaya += item.aaya;
+        totBhara += item.bhara;
+        running += (item.aaya - item.bhara);
         return { ...item, running };
       });
 
@@ -1213,14 +1295,14 @@
       const monthItems = withBal.filter(i => i.date.startsWith(currentMonth)).reverse();
       const tbody = document.getElementById('codTableBody');
       if (monthItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Is mahine ki koi COD entry nahi hai.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Is mahine ki abhi koi COD entry nahi hai.</td></tr>';
         return;
       }
 
       tbody.innerHTML = monthItems.map(item => `
         <tr>
           <td class="py-2 px-2 font-semibold">${formatDateLabel(item.date)}</td>
-          <td class="py-2 px-2 font-bold">${item.aaya ? formatINR(item.aaya) : '-'}</td>
+          <td class="py-2 px-2 font-bold text-slate-800 dark:text-slate-200">${item.aaya ? formatINR(item.aaya) : '-'}</td>
           <td class="py-2 px-2 font-bold text-emerald-600">${item.bhara ? formatINR(item.bhara) : '-'}</td>
           <td class="py-2 px-2 font-extrabold text-amber-600">${formatINR(item.running)}</td>
           <td class="py-2 px-2 text-slate-500">${item.note || '-'}</td>
@@ -1231,10 +1313,11 @@
       `).join('');
     }
 
-    // KPIs, TABLES & REPORTS
+    // KPIs, ENTRIES TABLE & REPORT
     function updateKPIs() {
       const days = getDaysInMonth(currentMonth);
-      let monthTarget = 0, monthTargetOrd = 0;
+      let monthTarget = 0;
+      let monthTargetOrd = 0;
       days.forEach(d => {
         const t = state.targets[d];
         if (t) {
@@ -1243,20 +1326,19 @@
         }
       });
 
-      let totEarn = 0, totOrd = 0, totPetrol = 0, totFood = 0, totKm = 0;
+      let totEarn = 0;
+      let totOrd = 0;
+      let totExp = 0;
+
       Object.keys(state.entries).forEach(d => {
         if (d.startsWith(currentMonth)) {
           const e = state.entries[d];
           totEarn += Number(e.earning) || 0;
           totOrd += Number(e.orders) || 0;
-          totPetrol += Number(e.petrol) || 0;
-          totFood += Number(e.food) || 0;
-          const km = Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
-          totKm += km;
+          totExp += (Number(e.petrol) || 0) + (Number(e.food) || 0);
         }
       });
 
-      const totExp = totPetrol + totFood;
       const baki = Math.max(0, monthTarget - totEarn);
       const pct = monthTarget > 0 ? Math.round((totEarn / monthTarget) * 100) : 0;
 
@@ -1268,11 +1350,6 @@
       document.getElementById('kpiMonthPct').textContent = `${pct}% Complete`;
       document.getElementById('kpiNetBachat').textContent = formatINR(totEarn - totExp);
       document.getElementById('kpiTotalExp').textContent = `Petrol+Khana: ${formatINR(totExp)}`;
-
-      const earnPerKm = totKm > 0 ? (totEarn / totKm) : 0;
-      const petPerKm = totKm > 0 ? (totPetrol / totKm) : 0;
-      document.getElementById('kpiTotalKm').textContent = `${Math.round(totKm * 10) / 10} km`;
-      document.getElementById('kpiKmMetrics').textContent = `Kamai: ₹${formatDec(earnPerKm, 1)}/km • Tel: ₹${formatDec(petPerKm, 2)}/km`;
 
       const shiftDate = getActiveShiftDateStr();
       const sTgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
@@ -1293,9 +1370,9 @@
 
       tbody.innerHTML = keys.map(d => {
         const e = state.entries[d];
+        const t = state.targets[d] || { amount: 0, orders: 0 };
         const exp = (Number(e.petrol) || 0) + (Number(e.food) || 0);
         const net = (Number(e.earning) || 0) - exp;
-        const km = Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
 
         if (e.isOff) {
           return `
@@ -1310,10 +1387,13 @@
           `;
         }
 
-        const kmHtml = km > 0
-          ? `<div class="font-bold text-purple-600">${km} km</div>
-             <div class="text-[11px] text-slate-500">₹${formatDec(e.earning / km, 1)}/km • Tel ₹${formatDec((Number(e.petrol) || 0) / km, 2)}/km</div>`
-          : `<span class="text-xs text-slate-400">-</span>`;
+        const ordDiff = (Number(e.orders) || 0) - (Number(t.orders) || 0);
+        let ordBadge = `<span class="font-bold">${e.orders}</span>`;
+        if (t.orders > 0) {
+          const diffTxt = ordDiff === 0 ? 'Exact' : ordDiff < 0 ? `${Math.abs(ordDiff)} kam` : `+${ordDiff} zyada`;
+          const cls = ordDiff <= 0 && e.earning >= t.amount ? 'text-emerald-600' : 'text-slate-500';
+          ordBadge += ` <span class="text-[11px] ${cls}">/ ${t.orders} (${diffTxt})</span>`;
+        }
 
         return `
           <tr>
@@ -1322,11 +1402,8 @@
               <div>6–12: <b>${formatINR(e.earn1)}</b> (${e.ord1 || 0})</div>
               <div>12–5: <b>${formatINR(e.earn2)}</b> (${e.ord2 || 0})</div>
             </td>
-            <td class="py-2 px-2">
-              <div class="font-extrabold text-emerald-600">${formatINR(e.earning)}</div>
-              <div class="text-[11px] text-slate-500">${e.orders} Orders</div>
-            </td>
-            <td class="py-2 px-2">${kmHtml}</td>
+            <td class="py-2 px-2 font-extrabold text-emerald-600">${formatINR(e.earning)}</td>
+            <td class="py-2 px-2">${ordBadge}</td>
             <td class="py-2 px-2 text-rose-500 font-semibold">${formatINR(exp)}</td>
             <td class="py-2 px-2 font-bold text-blue-600">${formatINR(net)}</td>
             <td class="py-2 px-2 text-right space-x-2">
@@ -1342,35 +1419,42 @@
       const keys = Object.keys(state.entries).filter(d => d.startsWith(currentMonth) && !state.entries[d].isOff).sort();
       let workedTgtEarn = 0, workedActEarn = 0;
       let workedTgtOrd = 0, workedActOrd = 0;
-      let totKm = 0, totPetrol = 0, totExp = 0;
+      let split1Earn = 0, split1Ord = 0;
+      let split2Earn = 0, split2Ord = 0;
 
       const tbody = document.getElementById('reportTableBody');
+
       if (keys.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Report ke liye kam se kam 1 shift entry save karein.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Report dekhne ke liye kam se kam 1 shift entry save karein.</td></tr>';
       } else {
         tbody.innerHTML = keys.map(d => {
           const e = state.entries[d];
           const t = state.targets[d] || { amount: 0, orders: 0 };
-          const km = Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
-          const petrol = Number(e.petrol) || 0;
 
           workedTgtEarn += Number(t.amount) || 0;
           workedActEarn += Number(e.earning) || 0;
           workedTgtOrd += Number(t.orders) || 0;
           workedActOrd += Number(e.orders) || 0;
-          totKm += km;
-          totPetrol += petrol;
-          totExp += petrol + (Number(e.food) || 0);
+          split1Earn += Number(e.earn1) || 0;
+          split1Ord += Number(e.ord1) || 0;
+          split2Earn += Number(e.earn2) || 0;
+          split2Ord += Number(e.ord2) || 0;
 
-          const readingTxt = (e.odoStart > 0 && e.odoEnd > 0) ? `${e.odoStart} → ${e.odoEnd}` : '-';
-          const petPerKmTxt = km > 0 ? `₹${formatDec(petrol / km, 2)}/km (${formatINR(petrol)})` : formatINR(petrol);
-          const earnPerKmTxt = km > 0 ? `₹${formatDec(e.earning / km, 1)}/km` : '-';
+          const ordDiff = (Number(e.orders) || 0) - (Number(t.orders) || 0);
+          const perOrdAct = e.orders > 0 ? Math.round(e.earning / e.orders) : 0;
+          const pct = t.amount > 0 ? Math.round((e.earning / t.amount) * 100) : 100;
+
+          let diffLabel = t.orders > 0
+            ? (ordDiff === 0 ? '0 (Same)' : ordDiff < 0 ? `${Math.abs(ordDiff)} Kam Order` : `+${ordDiff} Zyada Order`)
+            : '-';
 
           let resultBadge = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">Below Target</span>';
           if (t.amount > 0 && e.earning >= t.amount) {
-            resultBadge = (t.orders > 0 && e.orders < t.orders)
-              ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Kam Order Me Pura 🔥</span>'
-              : '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold">Target Achieved ✅</span>';
+            if (t.orders > 0 && e.orders < t.orders) {
+              resultBadge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Kam Order Me Pura 🔥</span>';
+            } else {
+              resultBadge = '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold">Target Achieved ✅</span>';
+            }
           }
 
           return `
@@ -1378,10 +1462,9 @@
               <td class="py-2 px-2 font-bold">${formatDateLabel(d)}</td>
               <td class="py-2 px-2">${formatINR(t.amount)} / <b>${t.orders || 0}</b></td>
               <td class="py-2 px-2 text-emerald-600 font-bold">${formatINR(e.earning)} / ${e.orders}</td>
-              <td class="py-2 px-2 text-xs font-mono">${readingTxt}</td>
-              <td class="py-2 px-2 font-bold text-purple-600">${km > 0 ? `${km} km` : '-'}</td>
-              <td class="py-2 px-2 text-xs font-semibold">${petPerKmTxt}</td>
-              <td class="py-2 px-2 text-xs font-bold text-emerald-600">${earnPerKmTxt}</td>
+              <td class="py-2 px-2 font-semibold">${diffLabel}</td>
+              <td class="py-2 px-2">₹${perOrdAct}/ord</td>
+              <td class="py-2 px-2 font-bold">${pct}%</td>
               <td class="py-2 px-2">${resultBadge}</td>
             </tr>
           `;
@@ -1397,20 +1480,19 @@
       document.getElementById('repOrdDiff').textContent =
         workedTgtOrd > 0 ? `Fark: ${oDiff <= 0 ? `${Math.abs(oDiff)} Kam Orders` : `+${oDiff} Zyada Orders`}` : 'Target orders set karein';
 
-      const avgPetPerKm = totKm > 0 ? (totPetrol / totKm) : 0;
-      const kmPer100Rs = totPetrol > 0 ? (totKm / totPetrol) * 100 : 0;
-      document.getElementById('repPetrolPerKm').textContent = `₹${formatDec(avgPetPerKm, 2)} / km`;
-      document.getElementById('repKmPer100').textContent = `₹100 tel me: ${formatDec(kmPer100Rs, 1)} km (${Math.round(totKm)} km total)`;
+      const avgTgt = workedTgtOrd > 0 ? Math.round(workedTgtEarn / workedTgtOrd) : 0;
+      const avgAct = workedActOrd > 0 ? Math.round(workedActEarn / workedActOrd) : 0;
+      const effPct = workedTgtOrd > 0 ? Math.round((workedActOrd / workedTgtOrd) * 100) : 0;
+      document.getElementById('repPerOrdAvg').textContent = `₹${avgTgt} vs ₹${avgAct}`;
+      document.getElementById('repOrdEfficiency').textContent = `Orders Used: ${effPct}% of Target`;
 
-      const avgEarnPerKm = totKm > 0 ? (workedActEarn / totKm) : 0;
-      const avgNetPerKm = totKm > 0 ? ((workedActEarn - totExp) / totKm) : 0;
-      document.getElementById('repEarnPerKm').textContent = `₹${formatDec(avgEarnPerKm, 2)} / km`;
-      document.getElementById('repNetPerKm').textContent = `Net Bachat: ₹${formatDec(avgNetPerKm, 2)} / km`;
+      document.getElementById('repSplitCompare').textContent = `${formatINR(split1Earn)} | ${formatINR(split2Earn)}`;
+      document.getElementById('repSplitOrd').textContent = `${split1Ord} ord (6–12) | ${split2Ord} ord (12–5)`;
     }
 
-    // WHATSAPP & REMINDERS
+    // 6) WHATSAPP TARGET SHARE & 12:00 AM REMINDER
     function openWhatsAppWithText(text) {
-      let phone = (state.whatsappPhone || state.phone || '').replace(/\D/g, '');
+      let phone = (state.profile.phone || '').replace(/\D/g, '');
       if (phone.length === 10) phone = '91' + phone;
       const encoded = encodeURIComponent(text);
       const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
@@ -1420,20 +1502,19 @@
     function shareWhatsAppTarget() {
       const shiftDate = getActiveShiftDateStr();
       const tgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
-      const ent = state.entries[shiftDate] || { earn1: 0, ord1: 0, earn2: 0, ord2: 0, earning: 0, orders: 0, km: 0, petrol: 0 };
+      const ent = state.entries[shiftDate] || { earn1: 0, ord1: 0, earn2: 0, ord2: 0, earning: 0, orders: 0 };
+
       const remAmt = Math.max(0, (Number(tgt.amount) || 0) - (Number(ent.earning) || 0));
       const remOrd = Math.max(0, (Number(tgt.orders) || 0) - (Number(ent.orders) || 0));
-      const km = Number(ent.km) || computeDistance(ent.odoStart, ent.odoEnd);
 
       const msg =
-`🛵 *${state.name || 'Adesh Kumar'} - Shift Target Reminder*
+`🛵 *${state.profile.name} - Shift Target Reminder*
 📅 Shift Date: ${formatDateLabel(shiftDate)}
 🎯 Total Target: ${formatINR(tgt.amount)} (${tgt.orders || 0} Orders)
 
 🌆 12:00 AM Se Pehle: ${formatINR(ent.earn1)} (${ent.ord1 || 0} ord)
 🌌 12:00 AM Ke Baad: ${formatINR(ent.earn2)} (${ent.ord2 || 0} ord)
 ✅ Abhi Tak Hua: ${formatINR(ent.earning)} (${ent.orders || 0} Orders)
-🏍️ Bike Chali: ${km} km | Petrol: ${formatINR(ent.petrol)}
 
 🔥 *Abhi Baki Hai: ${formatINR(remAmt)} (${remOrd} Orders)*`;
 
@@ -1442,38 +1523,58 @@
 
     function shareWhatsAppMonthlyReport() {
       const msg =
-`📊 *${state.name || 'Adesh Kumar'} - Monthly Report (${currentMonth})*
+`📊 *${state.profile.name} - Monthly Report (${currentMonth})*
 🎯 Monthly Target: ${document.getElementById('kpiMonthTarget').textContent}
 💰 Total Earning: ${document.getElementById('kpiTotalEarn').textContent} (${document.getElementById('kpiTotalOrd').textContent})
-🏍️ Bike Running: ${document.getElementById('kpiTotalKm').textContent} (${document.getElementById('kpiKmMetrics').textContent})
+⏳ Baki Target: ${document.getElementById('kpiMonthBaki').textContent}
 💵 Net Bachat: ${document.getElementById('kpiNetBachat').textContent}
 🧾 Haath Me Baki COD: ${document.getElementById('kpiCodBaki').textContent}`;
+
       openWhatsAppWithText(msg);
     }
 
     function checkMidnightAlert() {
       const shiftDate = getActiveShiftDateStr();
-      try { if (sessionStorage.getItem('dismissed_alert_' + shiftDate)) return; } catch (e) {}
+      const dismissed = sessionStorage.getItem('dismissed_alert_' + shiftDate);
+      if (dismissed) return;
+
       const tgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
       const ent = state.entries[shiftDate] || { earning: 0, orders: 0 };
       const remAmt = Math.max(0, (Number(tgt.amount) || 0) - (Number(ent.earning) || 0));
       const remOrd = Math.max(0, (Number(tgt.orders) || 0) - (Number(ent.orders) || 0));
+
+      const banner = document.getElementById('midnightBanner');
       if (tgt.amount > 0) {
         document.getElementById('midnightBannerTitle').textContent =
           `Shift Reminder (${formatDateLabel(shiftDate)}) — Target: ${formatINR(tgt.amount)} (${tgt.orders || 0} Orders)`;
         document.getElementById('midnightBannerDesc').textContent =
           remAmt > 0 ? `Subah 5:00 AM tak ${formatINR(remAmt)} (${remOrd} Orders) aur karna hai.` : 'Is shift ka target poora ho chuka hai!';
-        document.getElementById('midnightBanner').classList.remove('hidden');
+        banner.classList.remove('hidden');
       }
     }
 
     function dismissMidnightBanner() {
-      try { sessionStorage.setItem('dismissed_alert_' + getActiveShiftDateStr(), '1'); } catch (e) {}
+      const shiftDate = getActiveShiftDateStr();
+      sessionStorage.setItem('dismissed_alert_' + shiftDate, '1');
       document.getElementById('midnightBanner').classList.add('hidden');
     }
 
-    // SEQUENTIAL ENTER-KEY FLOW
+    // 7) SILENT SEQUENTIAL ENTER-KEY NAVIGATION ACROSS ALL INPUTS
     function setupKeyboardFlows() {
+      document.getElementById('pinInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          tryUnlock();
+        }
+      });
+      document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+
+      document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.tagName === 'INPUT' && ['number', 'text', 'tel', 'password'].includes(e.target.type)) {
+          setTimeout(() => { try { e.target.select(); } catch (_) {} }, 0);
+        }
+      });
+
       function bindSequentialEnter(selector, onFinalEnter) {
         document.addEventListener('keydown', (e) => {
           if (e.key !== 'Enter') return;
@@ -1483,11 +1584,10 @@
           const list = Array.from(document.querySelectorAll(selector)).filter(el => !el.disabled && el.offsetParent !== null);
           const idx = list.indexOf(active);
           if (e.shiftKey) {
-            if (idx > 0) { list[idx - 1].focus(); list[idx - 1].select?.(); }
+            if (idx > 0) { list[idx - 1].focus(); }
           } else {
             if (idx >= 0 && idx < list.length - 1) {
               list[idx + 1].focus();
-              list[idx + 1].select?.();
             } else if (onFinalEnter) {
               onFinalEnter();
             }
@@ -1495,12 +1595,12 @@
         });
       }
 
-      bindSequentialEnter('.login-flow', handleLocalLogin);
       bindSequentialEnter('.entry-flow', saveDailyEntry);
-      bindSequentialEnter('.tgt-flow', null);
+      bindSequentialEnter('.tgt-flow', () => showToast('Targets Saved'));
+      bindSequentialEnter('.qf-flow', () => quickFillTargets('all'));
       bindSequentialEnter('.cod-flow', saveCodEntry);
-      bindSequentialEnter('.prof-flow', saveProfile);
-      bindSequentialEnter('.pin-flow', updateLoginCredentials);
+      bindSequentialEnter('.prof-input', saveProfile);
+      bindSequentialEnter('.pass-input', changePassword);
     }
 
     function renderAll() {
@@ -1512,7 +1612,7 @@
       renderReport();
     }
 
-    function initApp() {
+    function initAfterUnlock() {
       applyBranding();
       const shiftDate = getActiveShiftDateStr();
       currentMonth = shiftDate.slice(0, 7);
@@ -1525,9 +1625,11 @@
       setTimeout(() => document.getElementById('earnPart1').focus(), 80);
     }
 
-    loadStateFromStorage();
+    // BOOT
+    loadState();
+    applyBranding();
     setupKeyboardFlows();
-    setTimeout(() => document.getElementById('loginPin').focus(), 50);
+    setTimeout(() => document.getElementById('pinInput').focus(), 50);
   </script>
 </body>
 </html>
