@@ -3,1691 +3,1297 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Welcome to Adesh Kumar - Rider Pro Tracker</title>
-  <!-- Tailwind CSS CDN -->
+  <title>Adesh Kumar Rider Pro Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
-          },
-          colors: {
-            zomato: '#E23744',
-            zomatoDark: '#cb202d'
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* Smooth focus highlight for keyboard Enter-flow */
-    input:focus, select:focus {
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at 12% 0%, #1a2442 0%, #090d16 55%, #060911 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .neon-card {
+      background: #121829;
+      border: 1px solid rgba(56, 74, 117, 0.45);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.65);
+      transition: border-color 0.2s ease;
+    }
+    .neon-card:hover { border-color: rgba(0, 229, 168, 0.45); }
+    .glow-teal { box-shadow: 0 0 24px rgba(0, 229, 168, 0.14); }
+    .glow-violet { box-shadow: 0 0 24px rgba(139, 92, 246, 0.15); }
+    .custom-input {
+      background: #090d16;
+      border: 1px solid #263352;
+      color: #f8fafc;
+      border-radius: 0.65rem;
+      padding: 0.52rem 0.75rem;
+      width: 100%;
+      font-size: 0.875rem;
       outline: none;
-      box-shadow: 0 0 0 3px rgba(226, 55, 68, 0.25);
-      border-color: #E23744 !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25%, 75% { transform: translateX(-6px); }
-      50% { transform: translateX(6px); }
+    .custom-input:focus {
+      border-color: #00e5a8;
+      box-shadow: 0 0 0 2px rgba(0, 229, 168, 0.18);
     }
-    .shake { animation: shake 0.28s ease; }
+    .kbd-chip {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-bottom-width: 2px;
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) brightness(0.85);
+      cursor: pointer;
+    }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors">
+<body class="p-3 sm:p-5 lg:p-6">
 
-  <!-- 1) PASSWORD LOCK SCREEN (Default PIN: 7457 | Fallback: 0000) -->
-  <div id="lockScreen" class="fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="lockCard" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
-      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-red-500/10 text-zomato flex items-center justify-center text-2xl font-bold">
-        🔒
+  <!-- Toast Notification -->
+  <div id="toastBox" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-emerald-400 text-slate-950 font-extrabold px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm"></div>
+
+  <div class="max-w-[1360px] mx-auto space-y-4">
+
+    <!-- Laptop Keyboard Controls Bar -->
+    <div class="hidden md:flex flex-wrap items-center justify-between gap-2 px-4 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-400">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="text-emerald-400 font-bold">💻 Laptop Controls:</span>
+        <span><kbd class="kbd-chip">Enter</kbd> Next / Save</span>
+        <span><kbd class="kbd-chip">Alt + N</kbd> Daily Entry</span>
+        <span><kbd class="kbd-chip">Alt + T</kbd> Target Set</span>
+        <span><kbd class="kbd-chip">Alt + C</kbd> COD Khata</span>
+        <span><kbd class="kbd-chip">Alt + W</kbd> WhatsApp</span>
+        <span><kbd class="kbd-chip">Esc</kbd> Close</span>
       </div>
-      <h1 id="lockTitle" class="text-xl font-extrabold text-slate-900 dark:text-white">Welcome to Adesh Kumar</h1>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Tracker kholne ke liye password daalein</p>
-
-      <div class="mt-5">
-        <input
-          id="pinInput"
-          type="password"
-          inputmode="numeric"
-          placeholder="••••"
-          class="w-full text-center text-2xl tracking-[0.35em] font-extrabold px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
-        />
-        <p id="pinError" class="text-xs text-red-500 font-semibold mt-2 hidden">Galat password! Dobara try karein.</p>
+      <div>
+        <span><kbd class="kbd-chip">←</kbd> <kbd class="kbd-chip">→</kbd> Date</span>
       </div>
-
-      <!-- Mobile Touch Keypad -->
-      <div class="grid grid-cols-3 gap-2 mt-4">
-        <button type="button" onclick="appendPin('1')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">1</button>
-        <button type="button" onclick="appendPin('2')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">2</button>
-        <button type="button" onclick="appendPin('3')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">3</button>
-        <button type="button" onclick="appendPin('4')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">4</button>
-        <button type="button" onclick="appendPin('5')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">5</button>
-        <button type="button" onclick="appendPin('6')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">6</button>
-        <button type="button" onclick="appendPin('7')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">7</button>
-        <button type="button" onclick="appendPin('8')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">8</button>
-        <button type="button" onclick="appendPin('9')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">9</button>
-        <button type="button" onclick="clearPin()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs text-slate-500">Clear</button>
-        <button type="button" onclick="appendPin('0')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-base">0</button>
-        <button type="button" onclick="backspacePin()" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">⌫</button>
-      </div>
-
-      <button
-        id="unlockBtn"
-        type="button"
-        class="mt-4 w-full bg-zomato hover:bg-zomatoDark text-white font-bold py-3 rounded-xl shadow transition"
-      >
-        Unlock Tracker
-      </button>
-    </div>
-  </div>
-
-  <!-- 2) SLIDE-OVER RIDER PROFILE DRAWER -->
-  <div id="profileOverlay" class="fixed inset-0 z-40 bg-black/50 hidden" onclick="closeProfile()"></div>
-  <aside id="profileDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 transform translate-x-full transition-transform duration-200 overflow-y-auto p-5">
-    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-      <h2 class="text-lg font-extrabold">Rider Profile Details</h2>
-      <button type="button" onclick="closeProfile()" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm font-bold">✕</button>
     </div>
 
-    <div class="mt-4 space-y-3" id="profileForm">
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">Name</label>
-        <input id="profName" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="Adesh Kumar" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">Platform / Role</label>
-        <input id="profRole" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="Zomato Night Rider" />
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">Rider ID</label>
-          <input id="profId" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="ZMT-001" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 mb-1">City</label>
-          <input id="profCity" type="text" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="Noida" />
-        </div>
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">WhatsApp Number</label>
-        <input id="profPhone" type="tel" inputmode="numeric" class="prof-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold" placeholder="10 digit mobile number" />
-      </div>
-      <button id="saveProfileBtn" type="button" onclick="saveProfile()" class="w-full bg-zomato hover:bg-zomatoDark text-white font-bold py-2.5 rounded-xl text-sm shadow">
-        Save Profile
-      </button>
-      <p id="profMsg" class="text-xs text-emerald-600 font-bold hidden text-center">Profile update ho gayi!</p>
-    </div>
-
-    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3" id="passForm">
-      <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Change Password</h3>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">Purana Password</label>
-        <input id="oldPass" type="password" inputmode="numeric" class="pass-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="Purana password" />
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 mb-1">Naya Password</label>
-        <input id="newPass" type="password" inputmode="numeric" class="pass-input w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" placeholder="Naya password" />
-      </div>
-      <button id="savePassBtn" type="button" onclick="changePassword()" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">
-        Password Update Karein
-      </button>
-      <p id="passMsg" class="text-xs font-bold hidden text-center"></p>
-    </div>
-
-    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3" id="backupSection">
-      <div>
-        <h3 class="text-sm font-extrabold text-slate-700 dark:text-slate-200">Backup & Restore Data</h3>
-        <p class="text-[11px] text-slate-500 mt-0.5">Purana ya naya backup (.json) file yahan se restore ya download karein.</p>
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button type="button" onclick="downloadBackup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow transition">
-          ⬇️ Download Backup
-        </button>
-        <button type="button" onclick="triggerRestoreInput()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow transition">
-          ⬆️ Restore Backup
-        </button>
-      </div>
-      <input id="restoreFileInput" type="file" accept=".json,application/json" onchange="handleRestoreFile(event)" class="hidden" />
-      <p id="backupMsg" class="text-xs font-bold hidden text-center p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"></p>
-    </div>
-  </aside>
-
-  <!-- MAIN APP CONTAINER -->
-  <div id="appContainer" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-4 pb-12">
-
-    <!-- 3) HEADER -->
-    <header class="bg-gradient-to-r from-zomato to-rose-600 text-white rounded-2xl p-4 sm:p-5 shadow-lg">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 id="headerWelcome" class="text-xl sm:text-2xl font-extrabold tracking-tight">Welcome to Adesh Kumar</h1>
-          <p id="headerSub" class="text-xs sm:text-sm text-rose-100 mt-0.5">Zomato Night Rider • Noida</p>
+    <!-- 1. TOP HEADER (Profile, Calendar Picker, WhatsApp Report, Backup/Restore) -->
+    <header class="neon-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div id="profileAvatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-violet-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shrink-0 shadow-lg">
+            AK
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="headerTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+                Adesh Kumar
+              </h1>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                NIGHT SHIFT
+              </span>
+            </div>
+            <p id="headerSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Zomato Delivery Partner • Noida • 6386023885
+            </p>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="nightShiftBtn" type="button" onclick="toggleNightShift()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur transition flex items-center gap-1.5">
-            <span>🌙</span>
-            <span id="nightShiftLabel">Night Shift: ON</span>
+          <button type="button" onclick="openPanelAndFocus('profilePanel', 'profName')" class="px-3.5 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-xs font-bold text-violet-200 transition cursor-pointer">
+            👤 Edit Profile
           </button>
-
-          <button type="button" onclick="shareWhatsAppTarget()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow transition">
-            📲 WhatsApp Target
+          <button type="button" onclick="triggerWhatsappReport()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-300 transition cursor-pointer">
+            📲 WhatsApp Report
           </button>
-
-          <button type="button" onclick="toggleDarkMode()" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 transition" title="Dark / Light Mode">
-            🌓
+          <button type="button" onclick="downloadBackup()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 transition cursor-pointer">
+            ⬇️ Backup JSON
           </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-semibold text-slate-200 cursor-pointer transition">
+            ⬆️ Restore JSON
+            <input type="file" id="restoreJsonInput" accept=".json" class="hidden" onchange="restoreBackup(event)" />
+          </label>
+        </div>
+      </div>
 
-          <button type="button" onclick="openProfile()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-zomato hover:bg-rose-50 shadow transition">
-            👤 Profile
+      <!-- Calendar Date Bar -->
+      <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-teal-500/10 border border-teal-400/35 text-teal-300 text-xs font-bold inline-flex items-center gap-2">
+          <span>🌙 Active Date:</span>
+          <strong id="activeShiftLabel" class="text-white">03/12 (Thu)</strong>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="stepActiveDate(-1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-100 transition cursor-pointer">
+            ◀ Prev
           </button>
-
-          <button type="button" onclick="lockApp()" class="px-3 py-2 rounded-xl text-xs font-bold bg-black/25 hover:bg-black/40 transition" title="Lock App">
-            🔒
+          <input type="date" id="activeDatePicker" aria-label="Calendar Date" class="bg-slate-900 border border-emerald-400/45 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-1.5 outline-none focus:border-emerald-300" onchange="onHeaderDateChange(event)" />
+          <button type="button" onclick="stepActiveDate(1)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-xs font-bold text-slate-100 transition cursor-pointer">
+            Next ▶
           </button>
         </div>
       </div>
 
-      <div class="mt-4 pt-3 border-t border-white/20 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 font-bold">‹</button>
-          <input id="monthPicker" type="month" onchange="onMonthChange()" class="bg-white/20 text-white font-bold text-sm px-3 py-1.5 rounded-lg border border-white/30 [color-scheme:dark]" />
-          <button type="button" onclick="changeMonth(1)" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 font-bold">›</button>
+      <!-- Inline Edit Profile Panel (Header Only) -->
+      <div id="profilePanel" class="hidden p-4 rounded-xl bg-slate-900/95 border border-violet-500/40">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-bold text-violet-300">👤 Edit Profile</h3>
+          <button type="button" onclick="closeAllPanels()" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
         </div>
-        <div id="shiftBannerText" class="text-xs bg-black/20 px-3 py-1.5 rounded-xl font-semibold">
-          Active Shift Date: --
+        <div id="profileInputsWrap" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
+          <div>
+            <label for="profName" class="block text-xs text-slate-400 mb-1">Name</label>
+            <input type="text" id="profName" class="custom-input" />
+          </div>
+          <div>
+            <label for="profRole" class="block text-xs text-slate-400 mb-1">Role</label>
+            <input type="text" id="profRole" class="custom-input" />
+          </div>
+          <div>
+            <label for="profRiderId" class="block text-xs text-slate-400 mb-1">Rider ID</label>
+            <input type="text" id="profRiderId" class="custom-input" />
+          </div>
+          <div>
+            <label for="profCity" class="block text-xs text-slate-400 mb-1">City</label>
+            <input type="text" id="profCity" class="custom-input" />
+          </div>
+          <div>
+            <label for="profPhone" class="block text-xs text-slate-400 mb-1">Phone</label>
+            <input type="text" id="profPhone" class="custom-input" />
+          </div>
+          <div>
+            <label for="profPin" class="block text-xs text-slate-400 mb-1">PIN</label>
+            <input type="password" id="profPin" class="custom-input" />
+          </div>
+        </div>
+        <button type="button" onclick="saveProfile()" class="mt-3 px-5 py-2 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-extrabold text-xs cursor-pointer">
+          Save Profile
+        </button>
+      </div>
+
+      <!-- Inline WhatsApp Report Modal/Panel (Header Only) -->
+      <div id="whatsappPanel" class="hidden p-4 rounded-xl bg-slate-900/95 border border-emerald-500/45">
+        <div class="flex justify-between items-center mb-2.5">
+          <h3 class="text-sm font-bold text-emerald-300">📲 WhatsApp Report</h3>
+          <button type="button" onclick="closeAllPanels()" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+        <textarea id="whatsappPreviewBox" rows="7" class="custom-input font-mono text-xs text-slate-200 leading-relaxed"></textarea>
+        <div class="mt-3 flex flex-wrap gap-2.5">
+          <button type="button" onclick="openWhatsappExternal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">
+            📲 Open WhatsApp
+          </button>
+          <button type="button" onclick="copyWhatsappBox()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs cursor-pointer">
+            📋 Copy
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- 12:00 AM MIDNIGHT / SHIFT REMINDER BANNER -->
-    <div id="midnightBanner" class="hidden mt-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="text-xl">⏰</span>
-        <div>
-          <p id="midnightBannerTitle" class="text-xs sm:text-sm font-extrabold text-amber-900 dark:text-amber-200">Aaj ki Shift Target Reminder</p>
-          <p id="midnightBannerDesc" class="text-xs text-amber-800 dark:text-amber-300"></p>
+    <!-- 2. TOP 6-COLUMN SUMMARY ROW -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+      <div class="neon-card rounded-2xl p-3.5 border-l-4 border-l-sky-400">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Monthly Target</span>
+        <div id="mTargetVal" class="text-xl xl:text-2xl font-extrabold text-sky-300 mt-1">₹47,355</div>
+        <div id="mTargetSub" class="text-xs text-slate-400 mt-1">823 Orders</div>
+      </div>
+
+      <div class="neon-card rounded-2xl p-3.5 border-l-4 border-l-emerald-400">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Earning</span>
+        <div id="mEarningVal" class="text-xl xl:text-2xl font-extrabold text-emerald-400 mt-1">₹3,664</div>
+        <div id="mEarningSub" class="text-xs text-slate-400 mt-1">52 Orders</div>
+      </div>
+
+      <div class="neon-card rounded-2xl p-3.5 border-l-4 border-l-amber-400">
+        <div class="flex justify-between items-center">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Monthly Baki</span>
+          <span id="mBakiPctBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">8%</span>
         </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="shareWhatsAppTarget()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-          WhatsApp Bhejein
-        </button>
-        <button type="button" onclick="dismissMidnightBanner()" class="px-2.5 py-1.5 rounded-xl bg-amber-200/70 dark:bg-amber-800 text-xs font-bold">
-          ✕
-        </button>
-      </div>
-    </div>
-
-    <!-- 4) KPI CARDS (ADDED BIKE KM & PETROL PER KM CARD) -->
-    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mt-4">
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">Monthly Target</p>
-        <p id="kpiMonthTarget" class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">₹0</p>
-        <p id="kpiMonthTargetOrd" class="text-[11px] text-slate-500 mt-0.5">0 Orders Target</p>
+        <div id="mBakiVal" class="text-xl xl:text-2xl font-extrabold text-amber-300 mt-1">₹43,691</div>
+        <div id="mBakiSub" class="text-xs text-slate-400 mt-1">771 Orders</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">Total Earning</p>
-        <p id="kpiTotalEarn" class="text-lg font-extrabold text-emerald-600 mt-0.5">₹0</p>
-        <p id="kpiTotalOrd" class="text-[11px] text-slate-500 mt-0.5">0 Orders Done</p>
+      <div class="neon-card rounded-2xl p-3.5 border-l-4 border-l-teal-400">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Net Bachat</span>
+        <div id="netBachatVal" class="text-xl xl:text-2xl font-extrabold text-teal-300 mt-1">₹2,579</div>
+        <div id="netBachatSub" class="text-xs text-slate-400 mt-1">Petrol+Khana: ₹1,085</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">Monthly Baki</p>
-        <p id="kpiMonthBaki" class="text-lg font-extrabold text-zomato mt-0.5">₹0</p>
-        <p id="kpiMonthPct" class="text-[11px] text-slate-500 mt-0.5">0% Complete</p>
+      <div class="neon-card rounded-2xl p-3.5 border-l-4 border-l-violet-400">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">⛽ Petrol & KM</span>
+        <div id="petrolKmVal" class="text-xl xl:text-2xl font-extrabold text-violet-300 mt-1">167 km</div>
+        <div id="petrolKmSub" class="text-xs text-slate-400 mt-1">₹6.20/km • 16.1 km/₹100</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">Net Bachat</p>
-        <p id="kpiNetBachat" class="text-lg font-extrabold text-blue-600 mt-0.5">₹0</p>
-        <p id="kpiTotalExp" class="text-[11px] text-slate-500 mt-0.5">Petrol+Khana: ₹0</p>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">⛽ Petrol & KM</p>
-        <p id="kpiTotalKm" class="text-lg font-extrabold text-purple-600 mt-0.5">0 km</p>
-        <p id="kpiPetrolPerKm" class="text-[11px] text-slate-500 mt-0.5">Tel: ₹0/km • Kamai: ₹0/km</p>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">Haath Me Baki COD</p>
-        <p id="kpiCodBaki" class="text-lg font-extrabold text-amber-600 mt-0.5">₹0</p>
-        <p id="kpiShiftToday" class="text-[11px] text-slate-500 mt-0.5">Shift Target Baki: ₹0</p>
+      <div class="neon-card rounded-2xl p-3.5 border-l-4 border-l-rose-400">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Haath Me Baki COD</span>
+        <div id="codBakiVal" class="text-xl xl:text-2xl font-extrabold text-rose-300 mt-1">₹2,102</div>
+        <div id="codSubSub" class="text-xs text-slate-400 mt-1">Settled: ₹230</div>
       </div>
     </section>
 
-    <!-- 5) 4 NAVIGATION TABS -->
-    <nav class="flex flex-wrap gap-2 mt-4 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-      <button type="button" data-tab="entry" onclick="switchTab('entry')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-zomato text-white transition">
-        📝 Daily Entry
-      </button>
-      <button type="button" data-tab="targets" onclick="switchTab('targets')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-        🎯 Daily Target
-      </button>
-      <button type="button" data-tab="cod" onclick="switchTab('cod')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-        💵 COD Khata
-      </button>
-      <button type="button" data-tab="report" onclick="switchTab('report')" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-        📊 Order & Target Report
-      </button>
-    </nav>
-
-    <!-- TAB 1: DAILY ENTRY -->
-    <section id="tab-entry" class="tab-panel mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold">Shift Entry</h2>
-          <button type="button" onclick="markOffDay()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold">
-            Aaj Chutti (Off Day)
-          </button>
+    <!-- 3. PER-DAY & WEEKLY TARGET PROGRESS CARDS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Per-Day Target Card -->
+      <div class="neon-card glow-teal rounded-2xl p-4 sm:p-5 border-t-4 border-t-emerald-400">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <span id="dayCardTitle" class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              🎯 Per-Day Target (03/12 Thu)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">
+              <span id="dayDoneAmt" class="text-emerald-300">₹0</span>
+              <span class="text-slate-500 font-normal">/</span>
+              <span id="dayTargetAmt">₹1,425</span>
+              <span id="dayOrdBadge" class="text-sm font-bold text-teal-300 ml-1">(0 / 27 Ord)</span>
+            </h2>
+          </div>
+          <span id="dayPctPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            0%
+          </span>
         </div>
 
-        <div id="dailyEntryForm" class="space-y-3">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-xs font-semibold text-slate-500 mb-1">Shift Date</label>
-              <input id="entryDate" type="date" onchange="loadEntryForDate()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-            </div>
-            <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-xl p-2 flex flex-col justify-center">
-              <span class="text-[11px] text-slate-500">Is Din Ka Target</span>
-              <span id="selectedDayTargetInfo" class="text-xs font-extrabold text-zomato">₹0 (0 Orders)</span>
-            </div>
-          </div>
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mt-3 border border-slate-700/70">
+          <div id="dayBar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
 
-          <!-- Split Part 1: 12:00 AM Se Pehle (6 PM - 12 AM) -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <div class="mb-2">
-              <span class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">🌆 12:00 AM Se Pehle (6 PM - 12 AM)</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Earning (₹)</label>
-                <input id="earnPart1" type="number" inputmode="numeric" placeholder="0" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Orders</label>
-                <input id="ordPart1" type="number" inputmode="numeric" placeholder="0" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-            </div>
-          </div>
+        <div class="flex flex-wrap justify-between items-center text-xs text-slate-300 mt-2.5 gap-2">
+          <span id="dayBakiText" class="font-bold text-amber-300">Baki: ₹1,425 • 27 Ord</span>
+          <span id="daySplitLine" class="bg-slate-900/90 border border-slate-700/70 px-2.5 py-1 rounded-lg text-slate-200 font-semibold">
+            Base: ₹0 | Incentive: ₹0 | Tip (Zomato A/C): ₹0
+          </span>
+        </div>
+      </div>
 
-          <!-- Split Part 2: 12:00 AM Ke Baad (12 AM - 5 AM) -->
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <div class="mb-2">
-              <span class="text-xs font-extrabold text-purple-600 dark:text-purple-400">🌌 12:00 AM Ke Baad (12 AM - 5 AM)</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Earning (₹)</label>
-                <input id="earnPart2" type="number" inputmode="numeric" placeholder="0" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Orders</label>
-                <input id="ordPart2" type="number" inputmode="numeric" placeholder="0" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Odometer Reading & Petrol Tracking -->
-          <div class="p-3 rounded-xl bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/60">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-extrabold text-purple-700 dark:text-purple-300">⛽ Petrol & Meter Reading (KM)</span>
-              <span id="liveKmBadge" class="text-[11px] font-extrabold text-purple-700 dark:text-purple-300">Chali: 0 km</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Start Reading (km)</label>
-                <input id="odoStart" type="number" step="0.1" inputmode="decimal" placeholder="Start km" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">End Reading (km)</label>
-                <input id="odoEnd" type="number" step="0.1" inputmode="decimal" placeholder="End km" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold" />
-              </div>
-            </div>
-            <p id="livePetrolStats" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5 font-semibold">
-              Petrol/KM: ₹0.00/km • Kamai/KM: ₹0.00/km
-            </p>
-          </div>
-
-          <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 rounded-xl p-2.5 flex items-center justify-between text-xs">
-            <div>
-              <span class="text-slate-500">Total Shift:</span>
-              <strong id="liveShiftTotal" class="text-emerald-700 dark:text-emerald-300 ml-1">₹0 (0 Orders)</strong>
-            </div>
-            <div id="liveShiftRemaining" class="font-extrabold text-zomato">Baki: ₹0</div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-semibold text-slate-500">Petrol (₹)</label>
-                <div class="flex gap-1">
-                  <button type="button" onclick="addQuickVal('entryPetrol', 100)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+100</button>
-                  <button type="button" onclick="addQuickVal('entryPetrol', 200)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+200</button>
-                </div>
-              </div>
-              <input id="entryPetrol" type="number" inputmode="numeric" placeholder="0" oninput="updateLiveEntryPreview()" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-semibold text-slate-500">Khana/Other (₹)</label>
-                <div class="flex gap-1">
-                  <button type="button" onclick="addQuickVal('entryFood', 50)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+50</button>
-                  <button type="button" onclick="addQuickVal('entryFood', 100)" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-bold">+100</button>
-                </div>
-              </div>
-              <input id="entryFood" type="number" inputmode="numeric" placeholder="0" class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-            </div>
-          </div>
-
+      <!-- Weekly Target Card -->
+      <div class="neon-card glow-violet rounded-2xl p-4 sm:p-5 border-t-4 border-t-violet-500">
+        <div class="flex flex-wrap justify-between items-center gap-2">
           <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Note (Optional)</label>
-            <input id="entryNote" type="text" placeholder="Rain surge / Bonus / Area..." class="entry-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
+            <span id="weekCardTitle" class="text-xs font-bold uppercase tracking-wider text-violet-400">
+              📅 Weekly Target (30/11 – 06/12)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">
+              <span id="weekDoneAmt" class="text-violet-300">₹3,664</span>
+              <span class="text-slate-500 font-normal">/</span>
+              <span id="weekTargetAmt">₹9,680</span>
+              <span id="weekOrdBadge" class="text-sm font-bold text-amber-300 ml-1">(52 / 160 Ord)</span>
+            </h2>
           </div>
+          <span id="weekPctPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-violet-500/20 text-violet-300 border border-violet-400/30">
+            38%
+          </span>
+        </div>
 
-          <button id="saveEntryBtn" type="button" onclick="saveDailyEntry()" class="w-full bg-zomato hover:bg-zomatoDark text-white font-bold py-3 rounded-xl shadow transition">
-            Shift Entry Save Karein
+        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden mt-3 border border-slate-700/70">
+          <div id="weekBar" class="h-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400 transition-all duration-300" style="width: 38%;"></div>
+        </div>
+
+        <div class="flex flex-wrap justify-between items-center text-xs text-slate-300 mt-2.5 gap-2">
+          <span id="weekBakiText" class="font-bold text-amber-300">Baki: ₹6,016 • 108 Ord</span>
+          <span id="weekSplitLine" class="bg-slate-900/90 border border-slate-700/70 px-2.5 py-1 rounded-lg text-slate-200 font-semibold">
+            Base: ₹3,664 | Incentive: ₹0 | Tip (Zomato A/C): ₹0
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SINGLE UNIFIED SHIFT + FILTER BAR & QUICK SUMMARY PILLS -->
+    <section class="neon-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-3 py-1.5 rounded-xl bg-teal-500/15 border border-teal-400/35 text-teal-300 text-xs font-extrabold">
+          🌙 Night Shift
+        </span>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer select-none">
+          <input type="checkbox" id="incBase" checked onchange="renderAll()" class="accent-emerald-400" />
+          Base Orders
+        </label>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs font-semibold text-emerald-300 cursor-pointer select-none">
+          <input type="checkbox" id="incIncentive" checked onchange="renderAll()" class="accent-emerald-400" />
+          Incentive
+        </label>
+
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/40 text-xs font-semibold text-amber-300 cursor-pointer select-none">
+          <input type="checkbox" id="incTip" checked onchange="renderAll()" class="accent-amber-400" />
+          Tip (Zomato A/C)
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="pillWorkedDays" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-200 font-semibold">
+          Worked Days: ₹3,664 / ₹3,305 (+₹359)
+        </span>
+        <span id="pillOrdersComp" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-slate-200 font-semibold">
+          Orders: 52 / 52 (0)
+        </span>
+        <span id="pillExpenseTotal" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 text-sky-300 font-semibold">
+          Petrol: ₹1,035 • Khana: ₹50
+        </span>
+      </div>
+    </section>
+
+    <!-- 5. ACTION BUTTONS & INTERACTIVE FORMS (NO WhatsApp/Profile here) -->
+    <section class="neon-card rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-wrap gap-2.5">
+        <button type="button" onclick="openPanelAndFocus('entryPanel', 'inBase')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 hover:brightness-110 transition cursor-pointer">
+          📝 Daily Entry
+        </button>
+        <button type="button" onclick="openPanelAndFocus('targetPanel', 'cfgTargetAmt')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+          🎯 Target Set
+        </button>
+        <button type="button" onclick="openPanelAndFocus('codPanel', 'cfgCodAaya')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+          💵 COD Khata
+        </button>
+        <button type="button" onclick="togglePanel('reportPanel')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+          📊 Order & Target Report
+        </button>
+      </div>
+
+      <!-- DAILY ENTRY FORM -->
+      <div id="entryPanel" class="mt-4 p-4 rounded-xl bg-slate-900/95 border border-emerald-500/35">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-bold text-emerald-300">📝 Daily Entry</h3>
+          <button type="button" onclick="closeAllPanels()" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <div id="entryInputsWrap" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-9 gap-3">
+          <div>
+            <label for="inDateIso" class="block text-xs text-slate-400 mb-1">Date</label>
+            <input type="date" id="inDateIso" class="custom-input" onchange="onEntryDateChange(event)" />
+          </div>
+          <div>
+            <label for="inBase" class="block text-xs text-slate-400 mb-1">Base Earning (₹)</label>
+            <input type="number" step="0.01" id="inBase" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="inInc" class="block text-xs text-emerald-300 font-semibold mb-1">Incentive (₹)</label>
+            <input type="number" step="0.01" id="inInc" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="inTip" class="block text-xs text-amber-300 font-semibold mb-1">Tip Zomato A/C (₹)</label>
+            <input type="number" step="0.01" id="inTip" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="inOrders" class="block text-xs text-slate-400 mb-1">Orders</label>
+            <input type="number" id="inOrders" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="inStartMeter" class="block text-xs text-violet-300 font-semibold mb-1">Start Meter</label>
+            <input type="number" id="inStartMeter" class="custom-input" oninput="updateLiveKmPreview()" />
+          </div>
+          <div>
+            <label for="inEndMeter" class="block text-xs text-violet-300 font-semibold mb-1">End Meter (<span id="liveKmTag" class="text-teal-300">0 km</span>)</label>
+            <input type="number" id="inEndMeter" class="custom-input" oninput="updateLiveKmPreview()" />
+          </div>
+          <div>
+            <label for="inPetrol" class="block text-xs text-sky-300 font-semibold mb-1">Petrol (₹)</label>
+            <input type="number" step="0.01" id="inPetrol" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="inKhana" class="block text-xs text-rose-300 font-semibold mb-1">Khana (₹)</label>
+            <input type="number" step="0.01" id="inKhana" class="custom-input" min="0" />
+          </div>
+        </div>
+
+        <div class="mt-3.5">
+          <button type="button" onclick="saveDailyEntry()" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+            Save Daily Entry
           </button>
         </div>
       </div>
 
-      <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-base font-extrabold">Is Mahine Ki Shift Entries</h2>
-          <span id="entriesCountBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-bold">0 Days</span>
+      <!-- TARGET SET FORM -->
+      <div id="targetPanel" class="hidden mt-4 p-4 rounded-xl bg-slate-900/95 border border-sky-500/40">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-sm font-bold text-sky-300">🎯 Target Set</h3>
+          <button type="button" onclick="closeAllPanels()" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
         </div>
+        <div id="targetInputsWrap" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="cfgTargetDate" class="block text-xs text-slate-400 mb-1">Date</label>
+            <input type="date" id="cfgTargetDate" class="custom-input" onchange="loadTargetInputsForDate(this.value)" />
+          </div>
+          <div>
+            <label for="cfgTargetAmt" class="block text-xs text-slate-400 mb-1">Daily Target (₹)</label>
+            <input type="number" id="cfgTargetAmt" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="cfgTargetOrd" class="block text-xs text-slate-400 mb-1">Daily Orders Target</label>
+            <input type="number" id="cfgTargetOrd" class="custom-input" min="0" />
+          </div>
+        </div>
+        <button type="button" onclick="saveTargetForDate()" class="mt-3.5 px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+          Save Target
+        </button>
+      </div>
 
-        <div class="overflow-x-auto flex-1">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+      <!-- COD KHATA FORM & LEDGER -->
+      <div id="codPanel" class="hidden mt-4 p-4 rounded-xl bg-slate-900/95 border border-amber-500/40 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-bold text-amber-300">💵 COD Khata</h3>
+          <button type="button" onclick="closeAllPanels()" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div id="codInputsWrap" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="cfgCodDate" class="block text-xs text-slate-400 mb-1">Date</label>
+            <input type="date" id="cfgCodDate" class="custom-input" />
+          </div>
+          <div>
+            <label for="cfgCodAaya" class="block text-xs text-amber-300 font-semibold mb-1">Cash Aaya (₹)</label>
+            <input type="number" step="0.01" id="cfgCodAaya" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="cfgCodBhara" class="block text-xs text-emerald-300 font-semibold mb-1">Cash Bhara (₹)</label>
+            <input type="number" step="0.01" id="cfgCodBhara" class="custom-input" min="0" />
+          </div>
+          <div>
+            <label for="cfgCodNote" class="block text-xs text-slate-400 mb-1">Mode / Ref</label>
+            <input type="text" id="cfgCodNote" class="custom-input" />
+          </div>
+        </div>
+        <button type="button" onclick="addCodLedger()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition cursor-pointer">
+          Add Entry
+        </button>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-xs">
-                <th class="py-2 px-2">Date</th>
-                <th class="py-2 px-2">6PM–12AM / 12AM–5AM</th>
-                <th class="py-2 px-2">Total Earn</th>
-                <th class="py-2 px-2">Orders & KM</th>
-                <th class="py-2 px-2">Kharcha</th>
-                <th class="py-2 px-2">Net</th>
-                <th class="py-2 px-2 text-right">Action</th>
+              <tr class="bg-slate-950 text-slate-400 uppercase text-[11px] border-b border-slate-800">
+                <th class="py-2 px-3">Date</th>
+                <th class="py-2 px-3">Aaya (₹)</th>
+                <th class="py-2 px-3">Bhara (₹)</th>
+                <th class="py-2 px-3">Mode / Ref</th>
+                <th class="py-2 px-3 text-right">Action</th>
               </tr>
             </thead>
-            <tbody id="entriesTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            <tbody id="codLedgerBody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
       </div>
+
+      <!-- ORDER & TARGET REPORT PANEL -->
+      <div id="reportPanel" class="hidden mt-4 p-4 rounded-xl bg-slate-900/95 border border-teal-500/40">
+        <div class="flex justify-between items-center mb-2.5">
+          <h3 class="text-sm font-bold text-teal-300">📊 Order & Target Report</h3>
+          <button type="button" onclick="closeAllPanels()" class="text-xs text-slate-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div id="reportContent" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm"></div>
+      </div>
     </section>
 
-    <!-- TAB 2: DAILY TARGET SETUP -->
-    <section id="tab-targets" class="tab-panel hidden mt-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-        <div>
-          <h2 class="text-base font-extrabold">Har Din Ka Alag Target (Zomato App ke hisab se)</h2>
-          <p class="text-xs text-slate-500">Har din ka Target Earning (₹) aur Target Orders set karein.</p>
-        </div>
+    <!-- 6. DIN-WISE COMPARISON TABLE -->
+    <section class="neon-card rounded-2xl p-4 sm:p-5">
+      <h3 class="text-base sm:text-lg font-extrabold text-white mb-3.5">Din-wise Comparison</h3>
 
-        <div class="flex flex-wrap items-center gap-2 bg-slate-50 dark:bg-slate-800 p-2 rounded-xl">
-          <input id="qfAmount" type="number" inputmode="numeric" placeholder="Target ₹" class="qf-flow w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
-          <input id="qfOrders" type="number" inputmode="numeric" placeholder="Orders" class="qf-flow w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold" />
-          <button type="button" onclick="quickFillTargets('all')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold">All Days</button>
-          <button type="button" onclick="quickFillTargets('wknd')" class="px-3 py-1.5 rounded-lg bg-zomato text-white text-xs font-bold">Fri-Sun</button>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto mt-3 max-h-[65vh]">
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
-          <thead class="sticky top-0 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">
-            <tr>
-              <th class="py-2.5 px-3">Date & Day</th>
-              <th class="py-2.5 px-3">Target Earning (₹)</th>
-              <th class="py-2.5 px-3">Target Orders</th>
-              <th class="py-2.5 px-3">Per Order Avg</th>
-              <th class="py-2.5 px-3">Actual Status</th>
+          <thead>
+            <tr class="bg-slate-900/95 text-slate-400 uppercase text-[11px] tracking-wider border-b border-slate-800">
+              <th class="py-3 px-3.5">Date</th>
+              <th class="py-3 px-3.5">Target (₹ / Ord)</th>
+              <th class="py-3 px-3.5">Base + Inc + Tip</th>
+              <th class="py-3 px-3.5">Actual (₹ / Ord)</th>
+              <th class="py-3 px-3.5">Meter Reading</th>
+              <th class="py-3 px-3.5">Petrol + Khana</th>
+              <th class="py-3 px-3.5">Result</th>
+              <th class="py-3 px-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="targetsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          <tbody id="historyBody" class="divide-y divide-slate-800/80"></tbody>
         </table>
-      </div>
-    </section>
-
-    <!-- TAB 3: COD KHATA -->
-    <section id="tab-cod" class="tab-panel hidden mt-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <h2 class="text-base font-extrabold mb-3">COD Entry (Aaya / Bhara)</h2>
-        <div id="codForm" class="space-y-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Date</label>
-            <input id="codDate" type="date" class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">COD Cash Aaya (₹)</label>
-            <input id="codAaya" type="number" inputmode="numeric" placeholder="0" class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Zomato Me Bhara (₹)</label>
-            <input id="codBhara" type="number" inputmode="numeric" placeholder="0" class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 mb-1">Note</label>
-            <input id="codNote" type="text" placeholder="UPI / Cash machine / Deposit..." class="cod-flow w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm" />
-          </div>
-          <button id="saveCodBtn" type="button" onclick="saveCodEntry()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl shadow">
-            COD Entry Save Karein
-          </button>
-        </div>
-      </div>
-
-      <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <div class="grid grid-cols-3 gap-2.5 mb-4">
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
-            <p class="text-xs text-slate-500">Total COD Aaya</p>
-            <p id="codTotalAaya" class="text-base font-extrabold text-slate-900 dark:text-white">₹0</p>
-          </div>
-          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30">
-            <p class="text-xs text-slate-500">Total Bhara</p>
-            <p id="codTotalBhara" class="text-base font-extrabold text-emerald-600">₹0</p>
-          </div>
-          <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30">
-            <p class="text-xs text-slate-500">Haath Me Baki</p>
-            <p id="codTotalBaki" class="text-base font-extrabold text-amber-600">₹0</p>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-xs">
-                <th class="py-2 px-2">Date</th>
-                <th class="py-2 px-2">Aaya</th>
-                <th class="py-2 px-2">Bhara</th>
-                <th class="py-2 px-2">Running Baki</th>
-                <th class="py-2 px-2">Note</th>
-                <th class="py-2 px-2 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="codTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: ORDER & TARGET REPORT -->
-    <section id="tab-report" class="tab-panel hidden mt-4 space-y-4">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">Worked Days Target vs Actual</p>
-          <p id="repEarnCompare" class="text-base font-extrabold mt-1">₹0 / ₹0</p>
-          <p id="repEarnDiff" class="text-xs mt-0.5 font-semibold text-slate-500">Fark: ₹0</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">Orders Target vs Actual</p>
-          <p id="repOrdCompare" class="text-base font-extrabold mt-1">0 / 0 Orders</p>
-          <p id="repOrdDiff" class="text-xs mt-0.5 font-semibold text-slate-500">Fark: 0 Orders</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">⛽ Petrol Avg (KM ke hisab se)</p>
-          <p id="repPetrolPerKm" class="text-base font-extrabold text-purple-600 mt-1">₹0.00 / km</p>
-          <p id="repKmPer100" class="text-xs mt-0.5 font-semibold text-slate-500">₹100 tel me: 0 km</p>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <p class="text-xs text-slate-500">6–12 PM vs 12–5 AM Split</p>
-          <p id="repSplitCompare" class="text-base font-extrabold mt-1">₹0 | ₹0</p>
-          <p id="repSplitOrd" class="text-xs mt-0.5 font-semibold text-slate-500">0 ord | 0 ord</p>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-base font-extrabold">Din-wise Order, Petrol & KM Comparison</h3>
-          <button type="button" onclick="shareWhatsAppMonthlyReport()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-            📲 Monthly Report WhatsApp Karein
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 text-xs">
-                <th class="py-2 px-2">Date</th>
-                <th class="py-2 px-2">Target (₹ / Ord)</th>
-                <th class="py-2 px-2">Actual (₹ / Ord)</th>
-                <th class="py-2 px-2">Meter & KM</th>
-                <th class="py-2 px-2">Petrol / KM</th>
-                <th class="py-2 px-2">Kamai / KM</th>
-                <th class="py-2 px-2">Result</th>
-              </tr>
-            </thead>
-            <tbody id="reportTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-          </table>
-        </div>
       </div>
     </section>
 
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity"></div>
-
   <script>
-    const STORAGE_KEY = 'adesh_zomato_tracker_v4';
-    const LEGACY_KEYS = [
-      'adesh_zomato_tracker_v3',
-      'adesh_zomato_tracker_v2',
-      'adesh_zomato_tracker_v1',
-      'zomato_rider_pro_v1',
-      'rider_tracker_v1'
-    ];
-    const DEFAULT_PIN = '7457';
+    const STORAGE_KEY = "adesh_rider_pro_tracker_v5_prod";
 
-    let state = {
-      pin: DEFAULT_PIN,
-      darkMode: false,
-      nightShiftMode: true,
-      profile: {
-        name: 'Adesh Kumar',
-        role: 'Zomato Night Rider',
-        riderId: '',
-        city: 'Noida',
-        phone: ''
-      },
-      targets: {},
-      entries: {},
-      cod: []
+    const DEFAULT_TARGETS_DEC_2026 = {
+      "2026-12-01": { amount: 1855, orders: 25 },
+      "2026-12-02": { amount: 1450, orders: 27 },
+      "2026-12-03": { amount: 1425, orders: 27 },
+      "2026-12-04": { amount: 1600, orders: 27 },
+      "2026-12-05": { amount: 1700, orders: 27 },
+      "2026-12-06": { amount: 1650, orders: 27 },
+      "2026-12-07": { amount: 1500, orders: 26 },
+      "2026-12-08": { amount: 1325, orders: 25 },
+      "2026-12-09": { amount: 1450, orders: 27 },
+      "2026-12-10": { amount: 1425, orders: 27 },
+      "2026-12-11": { amount: 1600, orders: 27 },
+      "2026-12-12": { amount: 1700, orders: 27 },
+      "2026-12-13": { amount: 1625, orders: 27 },
+      "2026-12-14": { amount: 1450, orders: 26 },
+      "2026-12-15": { amount: 1300, orders: 25 },
+      "2026-12-16": { amount: 1400, orders: 27 },
+      "2026-12-17": { amount: 1400, orders: 27 },
+      "2026-12-18": { amount: 1500, orders: 27 },
+      "2026-12-19": { amount: 1600, orders: 27 },
+      "2026-12-20": { amount: 1550, orders: 27 },
+      "2026-12-21": { amount: 1450, orders: 26 },
+      "2026-12-22": { amount: 1250, orders: 25 },
+      "2026-12-23": { amount: 1375, orders: 27 },
+      "2026-12-24": { amount: 1550, orders: 27 },
+      "2026-12-25": { amount: 1750, orders: 27 },
+      "2026-12-26": { amount: 1500, orders: 27 },
+      "2026-12-27": { amount: 1475, orders: 27 },
+      "2026-12-28": { amount: 1350, orders: 26 },
+      "2026-12-29": { amount: 1250, orders: 25 },
+      "2026-12-30": { amount: 1375, orders: 27 },
+      "2026-12-31": { amount: 2525, orders: 27 }
     };
 
-    let currentMonth = '';
-    let toastTimer = null;
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2500);
-    }
-
-    function computeDistance(startVal, endVal) {
-      const s = Number(startVal) || 0;
-      const e = Number(endVal) || 0;
-      if (s > 0 && e >= s) return Math.round((e - s) * 10) / 10;
-      return 0;
-    }
-
-    function getPreviousEndOdometer(beforeDateStr) {
-      const prevDates = Object.keys(state.entries)
-        .filter(d => d < beforeDateStr && (Number(state.entries[d]?.odoEnd) || 0) > 0)
-        .sort();
-      if (prevDates.length === 0) return '';
-      return state.entries[prevDates[prevDates.length - 1]].odoEnd;
-    }
-
-    function formatDec(num, digits = 2) {
-      return (Number(num) || 0).toFixed(digits);
-    }
-
-    function migrateImportedData(rawObj) {
-      if (!rawObj || typeof rawObj !== 'object') return null;
-
-      const src = (rawObj.state && typeof rawObj.state === 'object') ? rawObj.state :
-                  (rawObj.data && typeof rawObj.data === 'object' && !Array.isArray(rawObj.data)) ? rawObj.data : rawObj;
-
-      const migrated = {
-        pin: src.pin ? String(src.pin) : state.pin || DEFAULT_PIN,
-        darkMode: typeof src.darkMode === 'boolean' ? src.darkMode : state.darkMode,
-        nightShiftMode: typeof src.nightShiftMode === 'boolean' ? src.nightShiftMode : true,
-        profile: {
-          name: (src.profile && src.profile.name) || src.riderName || src.name || state.profile.name || 'Adesh Kumar',
-          role: (src.profile && src.profile.role) || src.role || state.profile.role || 'Zomato Night Rider',
-          riderId: (src.profile && (src.profile.riderId || src.profile.id)) || src.riderId || state.profile.riderId || '',
-          city: (src.profile && src.profile.city) || src.city || state.profile.city || 'Noida',
-          phone: (src.profile && (src.profile.phone || src.profile.whatsapp)) || src.phone || state.profile.phone || ''
+    const defaultState = {
+      app: "Adesh Kumar Rider Pro Tracker",
+      version: "v5",
+      pin: "7457",
+      activeDateIso: "2026-12-03",
+      profile: {
+        name: "Adesh Kumar",
+        role: "Zomato Delivery Partner",
+        riderId: "",
+        city: "Noida",
+        phone: "6386023885"
+      },
+      targets: structuredClone(DEFAULT_TARGETS_DEC_2026),
+      entries: {
+        "2026-12-01": {
+          base: 1722.2,
+          incentive: 0,
+          tip: 0,
+          orders: 23,
+          odoStart: "",
+          odoEnd: "",
+          km: 0,
+          petrol: 575,
+          food: 50
         },
-        targets: {},
-        entries: {},
-        cod: []
+        "2026-12-02": {
+          base: 1941.33,
+          incentive: 0,
+          tip: 0,
+          orders: 29,
+          odoStart: 48335,
+          odoEnd: 48502,
+          km: 167,
+          petrol: 460,
+          food: 0
+        }
+      },
+      cod: [
+        { id: 1796199191953, date: "2026-12-01", aaya: 230, bhara: 230, note: "UPI" },
+        { id: 1796254086043, date: "2026-12-02", aaya: 2102, bhara: 0, note: "cash" }
+      ]
+    };
+
+    let state = loadState();
+
+    function normalizeIncomingPayload(rawObj) {
+      const mergedTargets = { ...structuredClone(DEFAULT_TARGETS_DEC_2026), ...(rawObj.targets || {}) };
+      const normalizedEntries = {};
+
+      if (rawObj.entries && !Array.isArray(rawObj.entries)) {
+        Object.entries(rawObj.entries).forEach(([dateKey, item]) => {
+          if (!item || item.isOff) return;
+          const hasSplit = item.base !== undefined || item.incentive !== undefined || item.tip !== undefined;
+          const legacyTotal = Number(item.earning ?? ((Number(item.earn1 || 0)) + (Number(item.earn2 || 0))));
+          const baseVal = hasSplit ? Number(item.base || 0) : legacyTotal;
+          const incVal = Number(item.incentive ?? item.inc ?? 0);
+          const tipVal = Number(item.tip ?? 0);
+          const odoStart = item.odoStart !== undefined && item.odoStart !== "" ? Number(item.odoStart) : "";
+          const odoEnd = item.odoEnd !== undefined && item.odoEnd !== "" ? Number(item.odoEnd) : "";
+          const computedKm = (odoStart !== "" && odoEnd !== "") ? Math.max(0, odoEnd - odoStart) : Number(item.km || 0);
+
+          normalizedEntries[dateKey] = {
+            base: Math.round(baseVal * 100) / 100,
+            incentive: Math.round(incVal * 100) / 100,
+            tip: Math.round(tipVal * 100) / 100,
+            orders: Number(item.orders ?? ((Number(item.ord1 || 0)) + (Number(item.ord2 || 0)))),
+            odoStart,
+            odoEnd,
+            km: computedKm,
+            petrol: Number(item.petrol || 0),
+            food: Number(item.food ?? item.khana ?? 0)
+          };
+        });
+      }
+
+      return {
+        app: "Adesh Kumar Rider Pro Tracker",
+        version: "v5",
+        pin: String(rawObj.pin || "7457"),
+        activeDateIso: rawObj.activeDateIso || "2026-12-03",
+        profile: {
+          name: rawObj.profile?.name || "Adesh Kumar",
+          role: rawObj.profile?.role || "Zomato Delivery Partner",
+          riderId: rawObj.profile?.riderId || "",
+          city: rawObj.profile?.city || "Noida",
+          phone: rawObj.profile?.phone || "6386023885"
+        },
+        targets: mergedTargets,
+        entries: Object.keys(normalizedEntries).length ? normalizedEntries : structuredClone(defaultState.entries),
+        cod: Array.isArray(rawObj.cod) ? rawObj.cod : structuredClone(defaultState.cod)
       };
-
-      const rawTargets = src.targets || src.dailyTargets || {};
-      if (Array.isArray(rawTargets)) {
-        rawTargets.forEach(item => {
-          const d = item && (item.date || item.day);
-          if (d) {
-            migrated.targets[d] = {
-              amount: Number(item.amount ?? item.target ?? item.value ?? 0) || 0,
-              orders: Number(item.orders ?? item.targetOrders ?? 0) || 0
-            };
-          }
-        });
-      } else if (rawTargets && typeof rawTargets === 'object') {
-        Object.keys(rawTargets).forEach(d => {
-          const val = rawTargets[d];
-          if (typeof val === 'number' || typeof val === 'string') {
-            migrated.targets[d] = { amount: Number(val) || 0, orders: 0 };
-          } else if (val && typeof val === 'object') {
-            migrated.targets[d] = {
-              amount: Number(val.amount ?? val.target ?? val.earning ?? 0) || 0,
-              orders: Number(val.orders ?? val.targetOrders ?? 0) || 0
-            };
-          }
-        });
-      }
-
-      const rawEntries = src.entries || src.logs || src.dailyEntries || {};
-      const normalizeEntry = (e) => {
-        if (!e || typeof e !== 'object') return null;
-        const hasSplit = (e.earn1 !== undefined || e.earn2 !== undefined);
-        const totalEarn = Number(e.earning ?? e.zomato ?? e.amount ?? e.income ?? 0) || 0;
-        const totalOrd = Number(e.orders ?? e.totalOrders ?? e.orderCount ?? 0) || 0;
-        const earn1 = hasSplit ? (Number(e.earn1) || 0) : totalEarn;
-        const earn2 = hasSplit ? (Number(e.earn2) || 0) : 0;
-        const ord1 = hasSplit ? (Number(e.ord1) || 0) : totalOrd;
-        const ord2 = hasSplit ? (Number(e.ord2) || 0) : 0;
-        const odoStart = Number(e.odoStart ?? e.startReading ?? 0) || 0;
-        const odoEnd = Number(e.odoEnd ?? e.endReading ?? 0) || 0;
-        const km = Number(e.km ?? e.distance ?? 0) || computeDistance(odoStart, odoEnd);
-        const petrol = Number(e.petrol ?? e.fuel ?? 0) || 0;
-        const food = Number(e.food ?? e.expense ?? e.other ?? e.otherExpense ?? 0) || 0;
-        const isOff = Boolean(e.isOff || e.off || e.status === 'off');
-        return {
-          earn1,
-          ord1,
-          earn2,
-          ord2,
-          earning: hasSplit ? (earn1 + earn2) : totalEarn,
-          orders: hasSplit ? (ord1 + ord2) : totalOrd,
-          odoStart,
-          odoEnd,
-          km,
-          petrol,
-          food,
-          note: e.note || e.remark || (isOff ? 'Chutti (Off Day)' : ''),
-          isOff
-        };
-      };
-
-      if (Array.isArray(rawEntries)) {
-        rawEntries.forEach(item => {
-          const d = item && item.date;
-          const norm = normalizeEntry(item);
-          if (d && norm) migrated.entries[d] = norm;
-        });
-      } else if (rawEntries && typeof rawEntries === 'object') {
-        Object.keys(rawEntries).forEach(d => {
-          const norm = normalizeEntry(rawEntries[d]);
-          if (norm) migrated.entries[d] = norm;
-        });
-      }
-
-      const rawCod = src.cod || src.codEntries || src.codKhata || [];
-      if (Array.isArray(rawCod)) {
-        rawCod.forEach((item, idx) => {
-          if (!item || typeof item !== 'object') return;
-          const date = item.date || getActiveShiftDateStr();
-          const aaya = Number(item.aaya ?? item.received ?? item.in ?? item.codIn ?? 0) || 0;
-          const bhara = Number(item.bhara ?? item.deposited ?? item.paid ?? item.out ?? item.codOut ?? 0) || 0;
-          if (aaya > 0 || bhara > 0 || item.note) {
-            migrated.cod.push({
-              id: item.id || (Date.now() + idx),
-              date,
-              aaya,
-              bhara,
-              note: item.note || item.remark || ''
-            });
-          }
-        });
-      } else if (rawCod && typeof rawCod === 'object') {
-        Object.keys(rawCod).forEach((d, idx) => {
-          const item = rawCod[d];
-          if (item && typeof item === 'object') {
-            migrated.cod.push({
-              id: item.id || (Date.now() + idx),
-              date: item.date || d,
-              aaya: Number(item.aaya ?? item.received ?? 0) || 0,
-              bhara: Number(item.bhara ?? item.deposited ?? 0) || 0,
-              note: item.note || ''
-            });
-          }
-        });
-      }
-
-      return migrated;
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = {
-            ...state,
-            ...parsed,
-            profile: { ...state.profile, ...(parsed.profile || {}) }
-          };
-        } else {
-          for (const oldKey of LEGACY_KEYS) {
-            const oldRaw = localStorage.getItem(oldKey);
-            if (oldRaw) {
-              const migrated = migrateImportedData(JSON.parse(oldRaw));
-              if (migrated) {
-                state = migrated;
-                saveState();
-                break;
-              }
-            }
-          }
-        }
-      } catch (e) {}
-      if (!state.pin) state.pin = DEFAULT_PIN;
-      if (state.darkMode) document.documentElement.classList.add('dark');
+        if (!raw) return structuredClone(defaultState);
+        return normalizeIncomingPayload(JSON.parse(raw));
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      } catch (e) {
+        showToast("⚠️ Storage error");
+      }
+    }
+
+    function fmtINR(num) {
+      const val = Number(num || 0);
+      const isWhole = Math.abs(val - Math.round(val)) < 0.005;
+      return "₹" + (isWhole ? Math.round(val).toLocaleString("en-IN") : val.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    }
+
+    function fmtINRRound(num) {
+      return "₹" + Math.round(Number(num || 0)).toLocaleString("en-IN");
+    }
+
+    function formatIsoToLabel(isoStr) {
+      if (!isoStr || !isoStr.includes("-")) return isoStr || "03/12 (Thu)";
+      const [y, m, d] = isoStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} (${days[dt.getDay()]})`;
+    }
+
+    function shiftIsoDate(isoStr, deltaDays) {
+      const [y, m, d] = (isoStr || "2026-12-03").split("-").map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+    }
+
+    function getMonToSunRange(isoStr) {
+      const [y, m, d] = (isoStr || "2026-12-03").split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dayOfWeek = dt.getDay(); // 0=Sun, 1=Mon...
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const mon = new Date(y, m - 1, d + diffToMon);
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+        dates.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`);
+      }
+      return dates;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 2500);
+    }
+
+    function getFilteredEarning(entry) {
+      if (!entry) return 0;
+      const useBase = document.getElementById("incBase").checked;
+      const useInc = document.getElementById("incIncentive").checked;
+      const useTip = document.getElementById("incTip").checked;
+      let total = 0;
+      if (useBase) total += Number(entry.base || 0);
+      if (useInc) total += Number(entry.incentive || 0);
+      if (useTip) total += Number(entry.tip || 0);
+      return total;
+    }
+
+    function getLastEndMeterBefore(targetDateIso) {
+      const sortedDates = Object.keys(state.entries).sort();
+      let lastMeter = 48502;
+      for (const d of sortedDates) {
+        if (d < targetDateIso && state.entries[d].odoEnd !== "" && Number(state.entries[d].odoEnd) > 0) {
+          lastMeter = Number(state.entries[d].odoEnd);
+        }
+      }
+      return lastMeter;
+    }
+
+    function updateLiveKmPreview() {
+      const s = Number(document.getElementById("inStartMeter").value || 0);
+      const e = Number(document.getElementById("inEndMeter").value || 0);
+      const km = e > s ? e - s : 0;
+      document.getElementById("liveKmTag").textContent = `${km} km`;
+    }
+
+    function populateEntryFormForDate(dateIso) {
+      document.getElementById("inDateIso").value = dateIso;
+      const existing = state.entries[dateIso];
+      if (existing) {
+        document.getElementById("inBase").value = existing.base || "";
+        document.getElementById("inInc").value = existing.incentive || "";
+        document.getElementById("inTip").value = existing.tip || "";
+        document.getElementById("inOrders").value = existing.orders || "";
+        document.getElementById("inStartMeter").value = existing.odoStart !== "" ? existing.odoStart : getLastEndMeterBefore(dateIso);
+        document.getElementById("inEndMeter").value = existing.odoEnd !== "" ? existing.odoEnd : "";
+        document.getElementById("inPetrol").value = existing.petrol || "";
+        document.getElementById("inKhana").value = existing.food || "";
+      } else {
+        document.getElementById("inBase").value = "";
+        document.getElementById("inInc").value = "";
+        document.getElementById("inTip").value = "";
+        document.getElementById("inOrders").value = "";
+        document.getElementById("inStartMeter").value = getLastEndMeterBefore(dateIso);
+        document.getElementById("inEndMeter").value = "";
+        document.getElementById("inPetrol").value = "";
+        document.getElementById("inKhana").value = "";
+      }
+      updateLiveKmPreview();
+    }
+
+    function loadTargetInputsForDate(dateIso) {
+      document.getElementById("cfgTargetDate").value = dateIso;
+      const t = state.targets[dateIso] || { amount: 1425, orders: 27 };
+      document.getElementById("cfgTargetAmt").value = t.amount;
+      document.getElementById("cfgTargetOrd").value = t.orders;
+    }
+
+    function stepActiveDate(delta) {
+      state.activeDateIso = shiftIsoDate(state.activeDateIso, delta);
+      saveState();
+      populateEntryFormForDate(state.activeDateIso);
+      loadTargetInputsForDate(state.activeDateIso);
+      document.getElementById("cfgCodDate").value = state.activeDateIso;
+      renderAll();
+    }
+
+    function onHeaderDateChange(ev) {
+      if (!ev.target.value) return;
+      state.activeDateIso = ev.target.value;
+      saveState();
+      populateEntryFormForDate(state.activeDateIso);
+      loadTargetInputsForDate(state.activeDateIso);
+      document.getElementById("cfgCodDate").value = state.activeDateIso;
+      renderAll();
+    }
+
+    function onEntryDateChange(ev) {
+      if (!ev.target.value) return;
+      state.activeDateIso = ev.target.value;
+      saveState();
+      populateEntryFormForDate(state.activeDateIso);
+      loadTargetInputsForDate(state.activeDateIso);
+      renderAll();
+    }
+
+    function togglePanel(panelId) {
+      const panels = ["entryPanel", "profilePanel", "targetPanel", "codPanel", "reportPanel", "whatsappPanel"];
+      panels.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === panelId) el.classList.toggle("hidden");
+        else el.classList.add("hidden");
+      });
+    }
+
+    function openPanelAndFocus(panelId, focusInputId) {
+      const panels = ["entryPanel", "profilePanel", "targetPanel", "codPanel", "reportPanel", "whatsappPanel"];
+      panels.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === panelId) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
+      if (panelId === "profilePanel") {
+        document.getElementById("profName").value = state.profile.name || "";
+        document.getElementById("profRole").value = state.profile.role || "";
+        document.getElementById("profRiderId").value = state.profile.riderId || "";
+        document.getElementById("profCity").value = state.profile.city || "";
+        document.getElementById("profPhone").value = state.profile.phone || "";
+        document.getElementById("profPin").value = state.pin || "";
+      } else if (panelId === "targetPanel") {
+        loadTargetInputsForDate(state.activeDateIso);
+      } else if (panelId === "codPanel") {
+        document.getElementById("cfgCodDate").value = state.activeDateIso;
+      }
+      if (focusInputId) {
+        setTimeout(() => {
+          const inp = document.getElementById(focusInputId);
+          if (inp) {
+            inp.focus();
+            if (typeof inp.select === "function") inp.select();
+          }
+        }, 40);
+      }
+    }
+
+    function closeAllPanels() {
+      ["entryPanel", "profilePanel", "targetPanel", "codPanel", "reportPanel", "whatsappPanel"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+    }
+
+    function bindEnterChain(containerId, submitFn) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Enter") return;
+        const inputs = Array.from(container.querySelectorAll("input:not([disabled]):not([type='hidden'])"));
+        const idx = inputs.indexOf(ev.target);
+        if (idx === -1) return;
+        ev.preventDefault();
+        if (idx < inputs.length - 1) {
+          const next = inputs[idx + 1];
+          next.focus();
+          if (typeof next.select === "function") next.select();
+        } else {
+          submitFn();
+        }
+      });
+    }
+
+    bindEnterChain("entryInputsWrap", saveDailyEntry);
+    bindEnterChain("profileInputsWrap", saveProfile);
+    bindEnterChain("targetInputsWrap", saveTargetForDate);
+    bindEnterChain("codInputsWrap", addCodLedger);
+
+    document.addEventListener("keydown", (ev) => {
+      const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : "";
+      const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+      if (ev.key === "Escape") {
+        closeAllPanels();
+        if (isTyping && ev.target.blur) ev.target.blur();
+        return;
+      }
+
+      if (ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+        const k = ev.key.toLowerCase();
+        if (k === "n") { ev.preventDefault(); openPanelAndFocus("entryPanel", "inBase"); }
+        else if (k === "t") { ev.preventDefault(); openPanelAndFocus("targetPanel", "cfgTargetAmt"); }
+        else if (k === "c") { ev.preventDefault(); openPanelAndFocus("codPanel", "cfgCodAaya"); }
+        else if (k === "w") { ev.preventDefault(); triggerWhatsappReport(); }
+        return;
+      }
+
+      if (!isTyping && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+        if (ev.key === "ArrowLeft") { ev.preventDefault(); stepActiveDate(-1); }
+        else if (ev.key === "ArrowRight") { ev.preventDefault(); stepActiveDate(1); }
+      }
+    });
+
+    function saveDailyEntry() {
+      const dateIso = document.getElementById("inDateIso").value || state.activeDateIso;
+      const base = Number(document.getElementById("inBase").value || 0);
+      const incentive = Number(document.getElementById("inInc").value || 0);
+      const tip = Number(document.getElementById("inTip").value || 0);
+      const orders = Number(document.getElementById("inOrders").value || 0);
+
+      const startRaw = document.getElementById("inStartMeter").value;
+      const endRaw = document.getElementById("inEndMeter").value;
+      const odoStart = startRaw !== "" ? Number(startRaw) : "";
+      const odoEnd = endRaw !== "" ? Number(endRaw) : "";
+      const km = (odoStart !== "" && odoEnd !== "") ? Math.max(0, odoEnd - odoStart) : 0;
+
+      const petrol = Number(document.getElementById("inPetrol").value || 0);
+      const food = Number(document.getElementById("inKhana").value || 0);
+
+      state.entries[dateIso] = { base, incentive, tip, orders, odoStart, odoEnd, km, petrol, food };
+      state.activeDateIso = dateIso;
+      saveState();
+      renderAll();
+      showToast(`✅ Saved ${formatIsoToLabel(dateIso)} (${km} km)`);
+    }
+
+    function editEntryRow(dateIso) {
+      state.activeDateIso = dateIso;
+      populateEntryFormForDate(dateIso);
+      openPanelAndFocus("entryPanel", "inBase");
+      renderAll();
+    }
+
+    function deleteEntryRow(dateIso) {
+      delete state.entries[dateIso];
+      saveState();
+      populateEntryFormForDate(state.activeDateIso);
+      renderAll();
+      showToast("🗑️ Entry Deleted");
+    }
+
+    function saveProfile() {
+      state.profile.name = document.getElementById("profName").value.trim() || "Adesh Kumar";
+      state.profile.role = document.getElementById("profRole").value.trim() || "Zomato Delivery Partner";
+      state.profile.riderId = document.getElementById("profRiderId").value.trim();
+      state.profile.city = document.getElementById("profCity").value.trim() || "Noida";
+      state.profile.phone = document.getElementById("profPhone").value.trim() || "6386023885";
+      state.pin = document.getElementById("profPin").value.trim() || "7457";
+      saveState();
+      renderAll();
+      closeAllPanels();
+      showToast("👤 Profile Saved");
+    }
+
+    function saveTargetForDate() {
+      const dateIso = document.getElementById("cfgTargetDate").value || state.activeDateIso;
+      const amount = Number(document.getElementById("cfgTargetAmt").value || 0);
+      const orders = Number(document.getElementById("cfgTargetOrd").value || 0);
+      state.targets[dateIso] = { amount, orders };
+      saveState();
+      renderAll();
+      closeAllPanels();
+      showToast(`🎯 Target Saved (${formatIsoToLabel(dateIso)})`);
+    }
+
+    function addCodLedger() {
+      const date = document.getElementById("cfgCodDate").value || state.activeDateIso;
+      const aaya = Number(document.getElementById("cfgCodAaya").value || 0);
+      const bhara = Number(document.getElementById("cfgCodBhara").value || 0);
+      const note = document.getElementById("cfgCodNote").value.trim() || "cash";
+      if (aaya === 0 && bhara === 0) {
+        showToast("⚠️ Amount enter karein");
+        return;
+      }
+      state.cod.push({ id: Date.now(), date, aaya, bhara, note });
+      document.getElementById("cfgCodAaya").value = "";
+      document.getElementById("cfgCodBhara").value = "";
+      document.getElementById("cfgCodNote").value = "";
+      saveState();
+      renderAll();
+      showToast("💵 COD Entry Added");
+    }
+
+    function deleteCodRow(id) {
+      state.cod = state.cod.filter(c => c.id !== id);
+      saveState();
+      renderAll();
+      showToast("🗑️ COD Removed");
+    }
+
+    function buildWhatsappSummary() {
+      const activeLabel = formatIsoToLabel(state.activeDateIso);
+      const dayTarget = state.targets[state.activeDateIso] || { amount: 1425, orders: 27 };
+      const dayEntry = state.entries[state.activeDateIso] || { base: 0, incentive: 0, tip: 0, orders: 0 };
+      const dayDone = getFilteredEarning(dayEntry);
+      const dayBaki = Math.max(0, dayTarget.amount - dayDone);
+
+      const weekDates = getMonToSunRange(state.activeDateIso);
+      let weekTargetAmt = 0, weekTargetOrd = 0, weekDone = 0, weekOrd = 0;
+      weekDates.forEach(d => {
+        if (state.targets[d]) {
+          weekTargetAmt += Number(state.targets[d].amount || 0);
+          weekTargetOrd += Number(state.targets[d].orders || 0);
+        }
+        if (state.entries[d]) {
+          weekDone += getFilteredEarning(state.entries[d]);
+          weekOrd += Number(state.entries[d].orders || 0);
+        }
+      });
+
+      const allEntries = Object.values(state.entries);
+      const totalEarned = allEntries.reduce((a, e) => a + getFilteredEarning(e), 0);
+      const totalPetrol = allEntries.reduce((a, e) => a + Number(e.petrol || 0), 0);
+      const totalFood = allEntries.reduce((a, e) => a + Number(e.food || 0), 0);
+      const totalKm = allEntries.reduce((a, e) => a + Number(e.km || 0), 0);
+      const codPending = state.cod.reduce((a, c) => a + Number(c.aaya || 0) - Number(c.bhara || 0), 0);
+
+      return [
+        `🛵 *RIDER PRO REPORT • ${state.profile.name}*`,
+        `📍 ${state.profile.city} | 🌙 ${activeLabel}`,
+        `━━━━━━━━━━━━━━━━━━━━`,
+        `🎯 *Per-Day:* ${fmtINR(dayDone)} / ${fmtINRRound(dayTarget.amount)} (${dayEntry.orders || 0}/${dayTarget.orders} Ord)`,
+        `   Base: ${fmtINR(dayEntry.base || 0)} | Inc: ${fmtINR(dayEntry.incentive || 0)} | Tip: ${fmtINR(dayEntry.tip || 0)} | Baki: ${fmtINRRound(dayBaki)}`,
+        `📅 *Weekly:* ${fmtINR(weekDone)} / ${fmtINRRound(weekTargetAmt)} (${weekOrd}/${weekTargetOrd} Ord)`,
+        `📏 *KM:* ${totalKm} km | ⛽ *Petrol+Khana:* ${fmtINRRound(totalPetrol + totalFood)}`,
+        `💰 *Net Bachat:* ${fmtINR(totalEarned - (totalPetrol + totalFood))} | *COD Baki:* ${fmtINRRound(codPending)}`
+      ].join("\n");
+    }
+
+    function triggerWhatsappReport() {
+      const text = buildWhatsappSummary();
+      document.getElementById("whatsappPreviewBox").value = text;
+      const panel = document.getElementById("whatsappPanel");
+      if (panel.classList.contains("hidden")) togglePanel("whatsappPanel");
+      copyWhatsappBox();
+    }
+
+    function copyWhatsappBox() {
+      const box = document.getElementById("whatsappPreviewBox");
+      box.select();
+      box.setSelectionRange(0, 99999);
+      document.execCommand("copy");
+      showToast("📋 Report Copied");
+    }
+
+    function openWhatsappExternal() {
+      const text = document.getElementById("whatsappPreviewBox").value || buildWhatsappSummary();
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     }
 
     function downloadBackup() {
-      const todayStr = getActiveShiftDateStr();
-      const safeName = (state.profile.name || 'Adesh').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const fileName = `${safeName}_Rider_Backup_${todayStr}.json`;
-      const payload = JSON.stringify({
-        app: 'Adesh Kumar Rider Pro Tracker',
-        version: 'v4',
+      const exportEntries = {};
+      Object.entries(state.entries).forEach(([d, e]) => {
+        const total = Number(e.base || 0) + Number(e.incentive || 0) + Number(e.tip || 0);
+        exportEntries[d] = {
+          earn1: e.base || 0,
+          earn2: (Number(e.incentive || 0) + Number(e.tip || 0)),
+          base: e.base || 0,
+          incentive: e.incentive || 0,
+          tip: e.tip || 0,
+          earning: Math.round(total * 100) / 100,
+          orders: e.orders || 0,
+          odoStart: e.odoStart !== "" ? Number(e.odoStart) : "",
+          odoEnd: e.odoEnd !== "" ? Number(e.odoEnd) : "",
+          km: e.km || 0,
+          petrol: e.petrol || 0,
+          food: e.food || 0,
+          note: "",
+          isOff: false
+        };
+      });
+
+      const payload = {
+        app: "Adesh Kumar Rider Pro Tracker",
+        version: "v4",
         exportedAt: new Date().toISOString(),
-        ...state
-      }, null, 2);
+        pin: state.pin || "7457",
+        darkMode: true,
+        nightShiftMode: true,
+        profile: state.profile,
+        targets: state.targets,
+        entries: exportEntries,
+        cod: state.cod
+      };
 
-      const blob = new Blob([payload], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
+      a.download = `Adesh_Kumar_Rider_Backup_${state.activeDateIso}.json`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-
-      const msg = document.getElementById('backupMsg');
-      msg.textContent = `Backup downloaded: ${fileName}`;
-      msg.classList.remove('hidden', 'text-red-600', 'bg-red-50', 'border-red-200');
-      msg.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
-      showToast('Backup File Downloaded!');
+      showToast("⬇️ Backup Downloaded");
     }
 
-    function triggerRestoreInput() {
-      const inp = document.getElementById('restoreFileInput');
-      inp.value = '';
-      inp.click();
-    }
-
-    function handleRestoreFile(event) {
-      const file = event.target.files && event.target.files[0];
+    function restoreBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
       if (!file) return;
-
       const reader = new FileReader();
-      reader.onload = function(e) {
-        const msg = document.getElementById('backupMsg');
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          const migrated = migrateImportedData(parsed);
-          if (!migrated) throw new Error('Invalid JSON');
-
-          state = migrated;
+          const parsed = JSON.parse(reader.result);
+          state = normalizeIncomingPayload(parsed);
           saveState();
-          applyBranding();
-          updateNightShiftUI();
-
-          const entryDates = Object.keys(state.entries).sort();
-          const targetDates = Object.keys(state.targets).sort();
-          const latestDate = entryDates[entryDates.length - 1] || targetDates[targetDates.length - 1] || getActiveShiftDateStr();
-          currentMonth = latestDate.slice(0, 7);
-          document.getElementById('monthPicker').value = currentMonth;
-
-          loadEntryForDate();
+          populateEntryFormForDate(state.activeDateIso);
+          loadTargetInputsForDate(state.activeDateIso);
           renderAll();
-
-          const eCount = Object.keys(state.entries).length;
-          const tCount = Object.keys(state.targets).length;
-          const cCount = state.cod.length;
-
-          msg.textContent = `Restore Pura Hua! (${eCount} Entries, ${tCount} Targets, ${cCount} COD records)`;
-          msg.classList.remove('hidden', 'text-red-600', 'bg-red-50', 'border-red-200');
-          msg.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
-          showToast('Purana Data Restore Ho Gaya!');
+          showToast("⬆️ JSON Restored Successfully");
         } catch (err) {
-          msg.textContent = 'Galat file! Kripya sahi backup (.json) file chunein.';
-          msg.classList.remove('hidden', 'text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
-          msg.classList.add('text-red-600', 'bg-red-50', 'border-red-200');
+          showToast("⚠️ Invalid JSON File");
         }
       };
       reader.readAsText(file);
     }
 
-    function getActiveShiftDateStr() {
-      const now = new Date();
-      if (state.nightShiftMode && now.getHours() < 6) {
-        now.setDate(now.getDate() - 1);
-      }
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatINR(num) {
-      const n = Math.round(Number(num) || 0);
-      return '₹' + n.toLocaleString('en-IN');
-    }
-
-    function formatDateLabel(dateStr) {
-      if (!dateStr) return '';
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')} (${days[dt.getDay()]})`;
-    }
-
-    function appendPin(digit) {
-      const inp = document.getElementById('pinInput');
-      if (inp.value.length < 12) inp.value += digit;
-      document.getElementById('pinError').classList.add('hidden');
-    }
-
-    function clearPin() {
-      document.getElementById('pinInput').value = '';
-      document.getElementById('pinError').classList.add('hidden');
-    }
-
-    function backspacePin() {
-      const inp = document.getElementById('pinInput');
-      inp.value = inp.value.slice(0, -1);
-    }
-
-    function tryUnlock() {
-      const inp = document.getElementById('pinInput');
-      const val = inp.value.trim();
-      const err = document.getElementById('pinError');
-      const card = document.getElementById('lockCard');
-      if (val === String(state.pin) || val === '0000') {
-        err.classList.add('hidden');
-        inp.value = '';
-        document.getElementById('lockScreen').classList.add('hidden');
-        document.getElementById('appContainer').classList.remove('hidden');
-        initAfterUnlock();
-      } else {
-        err.classList.remove('hidden');
-        card.classList.remove('shake');
-        void card.offsetWidth;
-        card.classList.add('shake');
-        inp.value = '';
-        inp.focus();
-      }
-    }
-
-    function lockApp() {
-      closeProfile();
-      document.getElementById('appContainer').classList.add('hidden');
-      document.getElementById('lockScreen').classList.remove('hidden');
-      document.getElementById('pinInput').value = '';
-      setTimeout(() => document.getElementById('pinInput').focus(), 50);
-    }
-
-    function openProfile() {
-      document.getElementById('profName').value = state.profile.name || '';
-      document.getElementById('profRole').value = state.profile.role || '';
-      document.getElementById('profId').value = state.profile.riderId || '';
-      document.getElementById('profCity').value = state.profile.city || '';
-      document.getElementById('profPhone').value = state.profile.phone || '';
-      document.getElementById('profMsg').classList.add('hidden');
-      document.getElementById('passMsg').classList.add('hidden');
-      document.getElementById('profileOverlay').classList.remove('hidden');
-      document.getElementById('profileDrawer').classList.remove('translate-x-full');
-      setTimeout(() => document.getElementById('profName').focus(), 80);
-    }
-
-    function closeProfile() {
-      document.getElementById('profileOverlay').classList.add('hidden');
-      document.getElementById('profileDrawer').classList.add('translate-x-full');
-    }
-
-    function saveProfile() {
-      state.profile.name = document.getElementById('profName').value.trim() || 'Adesh Kumar';
-      state.profile.role = document.getElementById('profRole').value.trim() || 'Zomato Night Rider';
-      state.profile.riderId = document.getElementById('profId').value.trim();
-      state.profile.city = document.getElementById('profCity').value.trim();
-      state.profile.phone = document.getElementById('profPhone').value.replace(/\D/g, '');
-      saveState();
-      applyBranding();
-      const msg = document.getElementById('profMsg');
-      msg.classList.remove('hidden');
-      showToast('Profile Saved');
-      setTimeout(() => msg.classList.add('hidden'), 2200);
-    }
-
-    function changePassword() {
-      const oldP = document.getElementById('oldPass').value.trim();
-      const newP = document.getElementById('newPass').value.trim();
-      const msg = document.getElementById('passMsg');
-      msg.classList.remove('hidden', 'text-red-500', 'text-emerald-600');
-
-      if (oldP !== String(state.pin) && oldP !== '0000') {
-        msg.textContent = 'Purana password galat hai!';
-        msg.classList.add('text-red-500');
-        return;
-      }
-      if (newP.length < 4) {
-        msg.textContent = 'Naya password kam se kam 4 digit ka rakhein.';
-        msg.classList.add('text-red-500');
-        return;
-      }
-      state.pin = newP;
-      saveState();
-      document.getElementById('oldPass').value = '';
-      document.getElementById('newPass').value = '';
-      msg.textContent = 'Password successfully change ho gaya!';
-      msg.classList.add('text-emerald-600');
-      showToast('Password Updated');
-    }
-
-    function applyBranding() {
-      const name = state.profile.name || 'Adesh Kumar';
-      const welcome = `Welcome to ${name}`;
-      document.getElementById('lockTitle').textContent = welcome;
-      document.getElementById('headerWelcome').textContent = welcome;
-      document.title = `${welcome} - Rider Pro Tracker`;
-
-      const parts = [
-        state.profile.role || 'Zomato Night Rider',
-        state.profile.city || 'Noida',
-        state.profile.riderId ? `ID: ${state.profile.riderId}` : ''
-      ].filter(Boolean);
-      document.getElementById('headerSub').textContent = parts.join(' • ');
-    }
-
-    function toggleNightShift() {
-      state.nightShiftMode = !state.nightShiftMode;
-      saveState();
-      updateNightShiftUI();
-      const shiftDate = getActiveShiftDateStr();
-      document.getElementById('entryDate').value = shiftDate;
-      loadEntryForDate();
-      renderAll();
-      showToast(state.nightShiftMode ? 'Night Shift Mode ON' : 'Night Shift Mode OFF');
-    }
-
-    function updateNightShiftUI() {
-      document.getElementById('nightShiftLabel').textContent = state.nightShiftMode ? 'Night Shift: ON' : 'Night Shift: OFF';
-      const shiftDate = getActiveShiftDateStr();
-      document.getElementById('shiftBannerText').textContent =
-        `Active Shift Date: ${formatDateLabel(shiftDate)} (${state.nightShiftMode ? '6 AM tak yahi shift' : 'Normal 12 AM date'})`;
-    }
-
-    function toggleDarkMode() {
-      state.darkMode = !state.darkMode;
-      document.documentElement.classList.toggle('dark', state.darkMode);
-      saveState();
-    }
-
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add('bg-zomato', 'text-white');
-          btn.classList.remove('text-slate-600', 'dark:text-slate-300');
-        } else {
-          btn.classList.remove('bg-zomato', 'text-white');
-          btn.classList.add('text-slate-600', 'dark:text-slate-300');
-        }
-      });
-
-      if (tabName === 'targets') {
-        renderTargetsTable();
-        setTimeout(() => {
-          const first = document.querySelector('.tgt-amt-input');
-          if (first) first.focus();
-        }, 50);
-      }
-    }
-
-    function changeMonth(delta) {
-      const [y, m] = currentMonth.split('-').map(Number);
-      const dt = new Date(y, m - 1 + delta, 1);
-      currentMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
-      document.getElementById('monthPicker').value = currentMonth;
-      renderAll();
-    }
-
-    function onMonthChange() {
-      if (!document.getElementById('monthPicker').value) return;
-      currentMonth = document.getElementById('monthPicker').value;
-      renderAll();
-    }
-
-    function addQuickVal(id, add) {
-      const el = document.getElementById(id);
-      el.value = (Number(el.value) || 0) + add;
-      if (id === 'entryPetrol') updateLiveEntryPreview();
-      el.focus();
-    }
-
-    function loadEntryForDate() {
-      const d = document.getElementById('entryDate').value;
-      const tgt = state.targets[d] || { amount: 0, orders: 0 };
-      document.getElementById('selectedDayTargetInfo').textContent = `${formatINR(tgt.amount)} (${tgt.orders || 0} Orders)`;
-
-      const ent = state.entries[d];
-      if (ent) {
-        document.getElementById('earnPart1').value = ent.earn1 || '';
-        document.getElementById('ordPart1').value = ent.ord1 || '';
-        document.getElementById('earnPart2').value = ent.earn2 || '';
-        document.getElementById('ordPart2').value = ent.ord2 || '';
-        document.getElementById('odoStart').value = ent.odoStart || getPreviousEndOdometer(d) || '';
-        document.getElementById('odoEnd').value = ent.odoEnd || '';
-        document.getElementById('entryPetrol').value = ent.petrol || '';
-        document.getElementById('entryFood').value = ent.food || '';
-        document.getElementById('entryNote').value = ent.note || '';
-      } else {
-        document.getElementById('earnPart1').value = '';
-        document.getElementById('ordPart1').value = '';
-        document.getElementById('earnPart2').value = '';
-        document.getElementById('ordPart2').value = '';
-        document.getElementById('odoStart').value = getPreviousEndOdometer(d) || '';
-        document.getElementById('odoEnd').value = '';
-        document.getElementById('entryPetrol').value = '';
-        document.getElementById('entryFood').value = '';
-        document.getElementById('entryNote').value = '';
-      }
-      updateLiveEntryPreview();
-    }
-
-    function updateLiveEntryPreview() {
-      const d = document.getElementById('entryDate').value;
-      const tgt = state.targets[d] || { amount: 0, orders: 0 };
-      const e1 = Number(document.getElementById('earnPart1').value) || 0;
-      const o1 = Number(document.getElementById('ordPart1').value) || 0;
-      const e2 = Number(document.getElementById('earnPart2').value) || 0;
-      const o2 = Number(document.getElementById('ordPart2').value) || 0;
-      const odoS = Number(document.getElementById('odoStart').value) || 0;
-      const odoE = Number(document.getElementById('odoEnd').value) || 0;
-      const petrol = Number(document.getElementById('entryPetrol').value) || 0;
-
-      const totE = e1 + e2;
-      const totO = o1 + o2;
-      const km = computeDistance(odoS, odoE);
-      const remE = Math.max(0, (Number(tgt.amount) || 0) - totE);
-      const remO = Math.max(0, (Number(tgt.orders) || 0) - totO);
-
-      document.getElementById('liveShiftTotal').textContent = `${formatINR(totE)} (${totO} Orders)`;
-      document.getElementById('liveShiftRemaining').textContent =
-        remE > 0 || remO > 0 ? `Baki: ${formatINR(remE)} (${remO} ord)` : 'Target Pura! 🎉';
-
-      document.getElementById('liveKmBadge').textContent = `Chali: ${km} km`;
-      const petPerKm = km > 0 ? (petrol / km) : 0;
-      const earnPerKm = km > 0 ? (totE / km) : 0;
-      document.getElementById('livePetrolStats').textContent =
-        `Petrol/KM: ₹${formatDec(petPerKm, 2)}/km • Kamai/KM: ₹${formatDec(earnPerKm, 1)}/km`;
-    }
-
-    function saveDailyEntry() {
-      const d = document.getElementById('entryDate').value;
-      if (!d) return;
-      const earn1 = Number(document.getElementById('earnPart1').value) || 0;
-      const ord1 = Number(document.getElementById('ordPart1').value) || 0;
-      const earn2 = Number(document.getElementById('earnPart2').value) || 0;
-      const ord2 = Number(document.getElementById('ordPart2').value) || 0;
-      const odoStart = Number(document.getElementById('odoStart').value) || 0;
-      const odoEnd = Number(document.getElementById('odoEnd').value) || 0;
-      const km = computeDistance(odoStart, odoEnd);
-      const petrol = Number(document.getElementById('entryPetrol').value) || 0;
-      const food = Number(document.getElementById('entryFood').value) || 0;
-      const note = document.getElementById('entryNote').value.trim();
-
-      state.entries[d] = {
-        earn1,
-        ord1,
-        earn2,
-        ord2,
-        earning: earn1 + earn2,
-        orders: ord1 + ord2,
-        odoStart,
-        odoEnd,
-        km,
-        petrol,
-        food,
-        note,
-        isOff: false
-      };
-      saveState();
-      currentMonth = d.slice(0, 7);
-      document.getElementById('monthPicker').value = currentMonth;
-      renderAll();
-      showToast('Shift Entry Saved!');
-      setTimeout(() => document.getElementById('earnPart1').focus(), 40);
-    }
-
-    function markOffDay() {
-      const d = document.getElementById('entryDate').value;
-      if (!d) return;
-      state.entries[d] = {
-        earn1: 0, ord1: 0, earn2: 0, ord2: 0,
-        earning: 0, orders: 0, odoStart: 0, odoEnd: 0, km: 0,
-        petrol: 0, food: 0,
-        note: 'Chutti (Off Day)', isOff: true
-      };
-      saveState();
-      loadEntryForDate();
-      renderAll();
-      showToast('Off Day Marked');
-    }
-
-    function editEntry(dateStr) {
-      document.getElementById('entryDate').value = dateStr;
-      loadEntryForDate();
-      switchTab('entry');
-      document.getElementById('earnPart1').focus();
-    }
-
-    function deleteEntry(dateStr) {
-      delete state.entries[dateStr];
-      saveState();
-      if (document.getElementById('entryDate').value === dateStr) loadEntryForDate();
-      renderAll();
-      showToast('Entry Deleted');
-    }
-
-    function getDaysInMonth(ym) {
-      const [y, m] = ym.split('-').map(Number);
-      const totalDays = new Date(y, m, 0).getDate();
-      const list = [];
-      for (let day = 1; day <= totalDays; day++) {
-        list.push(`${ym}-${String(day).padStart(2, '0')}`);
-      }
-      return list;
-    }
-
-    function quickFillTargets(mode) {
-      const amt = Number(document.getElementById('qfAmount').value) || 0;
-      const ord = Number(document.getElementById('qfOrders').value) || 0;
-      const days = getDaysInMonth(currentMonth);
-
-      days.forEach(d => {
-        const [y, m, day] = d.split('-').map(Number);
-        const dow = new Date(y, m - 1, day).getDay();
-        const isWknd = dow === 5 || dow === 6 || dow === 0;
-        if (mode === 'all' || (mode === 'wknd' && isWknd)) {
-          state.targets[d] = { amount: amt, orders: ord };
-        }
-      });
-      saveState();
-      renderAll();
-      loadEntryForDate();
-      showToast(mode === 'wknd' ? 'Fri-Sun Targets Applied' : 'All Days Targets Applied');
-    }
-
-    function updateSingleTarget(dateStr, field, val) {
-      if (!state.targets[dateStr]) state.targets[dateStr] = { amount: 0, orders: 0 };
-      state.targets[dateStr][field] = Number(val) || 0;
-      saveState();
-      updateKPIs();
-      if (document.getElementById('entryDate').value === dateStr) {
-        loadEntryForDate();
-      }
-      const row = document.getElementById(`tgt-row-${dateStr}`);
-      if (row) {
-        const t = state.targets[dateStr];
-        const avg = t.orders > 0 ? Math.round(t.amount / t.orders) : 0;
-        row.querySelector('.per-ord-cell').textContent = avg > 0 ? `₹${avg}/ord` : '-';
-      }
-    }
-
-    function renderTargetsTable() {
-      const tbody = document.getElementById('targetsTableBody');
-      const days = getDaysInMonth(currentMonth);
-      const activeShift = getActiveShiftDateStr();
-
-      tbody.innerHTML = days.map(d => {
-        const t = state.targets[d] || { amount: 0, orders: 0 };
-        const ent = state.entries[d];
-        const avg = t.orders > 0 ? Math.round(t.amount / t.orders) : 0;
-        const isToday = d === activeShift;
-
-        let statusHtml = '<span class="text-slate-400">Pending</span>';
-        if (ent) {
-          if (ent.isOff) {
-            statusHtml = '<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-xs font-semibold">Off Day</span>';
-          } else {
-            statusHtml = `<span class="font-bold text-emerald-600">${formatINR(ent.earning)} (${ent.orders} ord)</span>`;
-          }
-        }
-
-        return `
-          <tr id="tgt-row-${d}" class="${isToday ? 'bg-rose-50/70 dark:bg-rose-950/20' : ''}">
-            <td class="py-2 px-3 font-bold">${formatDateLabel(d)} ${isToday ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-zomato text-white">Shift</span>' : ''}</td>
-            <td class="py-2 px-3">
-              <input type="number" inputmode="numeric" value="${t.amount || ''}" placeholder="0"
-                oninput="updateSingleTarget('${d}', 'amount', this.value)"
-                class="tgt-flow tgt-amt-input w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
-            </td>
-            <td class="py-2 px-3">
-              <input type="number" inputmode="numeric" value="${t.orders || ''}" placeholder="0"
-                oninput="updateSingleTarget('${d}', 'orders', this.value)"
-                class="tgt-flow tgt-ord-input w-24 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold" />
-            </td>
-            <td class="py-2 px-3 per-ord-cell font-semibold text-slate-500">${avg > 0 ? `₹${avg}/ord` : '-'}</td>
-            <td class="py-2 px-3">${statusHtml}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function saveCodEntry() {
-      const date = document.getElementById('codDate').value;
-      const aaya = Number(document.getElementById('codAaya').value) || 0;
-      const bhara = Number(document.getElementById('codBhara').value) || 0;
-      const note = document.getElementById('codNote').value.trim();
-      if (!date || (aaya === 0 && bhara === 0)) return;
-
-      state.cod.push({ id: Date.now(), date, aaya, bhara, note });
-      saveState();
-      document.getElementById('codAaya').value = '';
-      document.getElementById('codBhara').value = '';
-      document.getElementById('codNote').value = '';
-      renderAll();
-      showToast('COD Entry Saved');
-      setTimeout(() => document.getElementById('codAaya').focus(), 40);
-    }
-
-    function deleteCodEntry(id) {
-      state.cod = state.cod.filter(c => c.id !== id);
-      saveState();
-      renderAll();
-      showToast('COD Entry Deleted');
-    }
-
-    function renderCodTable() {
-      const sorted = [...state.cod].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-      let running = 0;
-      let totAaya = 0;
-      let totBhara = 0;
-
-      const withBal = sorted.map(item => {
-        totAaya += item.aaya;
-        totBhara += item.bhara;
-        running += (item.aaya - item.bhara);
-        return { ...item, running };
-      });
-
-      document.getElementById('codTotalAaya').textContent = formatINR(totAaya);
-      document.getElementById('codTotalBhara').textContent = formatINR(totBhara);
-      document.getElementById('codTotalBaki').textContent = formatINR(running);
-      document.getElementById('kpiCodBaki').textContent = formatINR(running);
-
-      const monthItems = withBal.filter(i => i.date.startsWith(currentMonth)).reverse();
-      const tbody = document.getElementById('codTableBody');
-      if (monthItems.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Is mahine ki abhi koi COD entry nahi hai.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = monthItems.map(item => `
-        <tr>
-          <td class="py-2 px-2 font-semibold">${formatDateLabel(item.date)}</td>
-          <td class="py-2 px-2 font-bold text-slate-800 dark:text-slate-200">${item.aaya ? formatINR(item.aaya) : '-'}</td>
-          <td class="py-2 px-2 font-bold text-emerald-600">${item.bhara ? formatINR(item.bhara) : '-'}</td>
-          <td class="py-2 px-2 font-extrabold text-amber-600">${formatINR(item.running)}</td>
-          <td class="py-2 px-2 text-slate-500">${item.note || '-'}</td>
-          <td class="py-2 px-2 text-right">
-            <button type="button" onclick="deleteCodEntry(${item.id})" class="text-red-500 hover:underline text-xs font-bold">Del</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function updateKPIs() {
-      const days = getDaysInMonth(currentMonth);
-      let monthTarget = 0;
-      let monthTargetOrd = 0;
-      days.forEach(d => {
-        const t = state.targets[d];
-        if (t) {
-          monthTarget += Number(t.amount) || 0;
-          monthTargetOrd += Number(t.orders) || 0;
-        }
-      });
-
-      let totEarn = 0;
-      let totOrd = 0;
-      let totPetrol = 0;
-      let totFood = 0;
-      let totKm = 0;
-
-      Object.keys(state.entries).forEach(d => {
-        if (d.startsWith(currentMonth)) {
-          const e = state.entries[d];
-          totEarn += Number(e.earning) || 0;
-          totOrd += Number(e.orders) || 0;
-          totPetrol += Number(e.petrol) || 0;
-          totFood += Number(e.food) || 0;
-          totKm += Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
-        }
-      });
-
-      const totExp = totPetrol + totFood;
-      const baki = Math.max(0, monthTarget - totEarn);
-      const pct = monthTarget > 0 ? Math.round((totEarn / monthTarget) * 100) : 0;
-
-      document.getElementById('kpiMonthTarget').textContent = formatINR(monthTarget);
-      document.getElementById('kpiMonthTargetOrd').textContent = `${monthTargetOrd} Orders Target`;
-      document.getElementById('kpiTotalEarn').textContent = formatINR(totEarn);
-      document.getElementById('kpiTotalOrd').textContent = `${totOrd} Orders Done`;
-      document.getElementById('kpiMonthBaki').textContent = formatINR(baki);
-      document.getElementById('kpiMonthPct').textContent = `${pct}% Complete`;
-      document.getElementById('kpiNetBachat').textContent = formatINR(totEarn - totExp);
-      document.getElementById('kpiTotalExp').textContent = `Petrol+Khana: ${formatINR(totExp)}`;
-
-      document.getElementById('kpiTotalKm').textContent = `${Math.round(totKm * 10) / 10} km`;
-      const petPerKm = totKm > 0 ? (totPetrol / totKm) : 0;
-      const earnPerKm = totKm > 0 ? (totEarn / totKm) : 0;
-      document.getElementById('kpiPetrolPerKm').textContent =
-        `Tel: ₹${formatDec(petPerKm, 2)}/km • Kamai: ₹${formatDec(earnPerKm, 1)}/km`;
-
-      const shiftDate = getActiveShiftDateStr();
-      const sTgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
-      const sEnt = state.entries[shiftDate] || { earning: 0, orders: 0 };
-      const sRem = Math.max(0, (Number(sTgt.amount) || 0) - (Number(sEnt.earning) || 0));
-      document.getElementById('kpiShiftToday').textContent = `Shift Target Baki: ${formatINR(sRem)}`;
-    }
-
-    function renderEntriesTable() {
-      const tbody = document.getElementById('entriesTableBody');
-      const keys = Object.keys(state.entries).filter(d => d.startsWith(currentMonth)).sort().reverse();
-      document.getElementById('entriesCountBadge').textContent = `${keys.length} Days`;
-
-      if (keys.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-400">Is mahine ki abhi koi shift entry nahi hai.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = keys.map(d => {
-        const e = state.entries[d];
-        const t = state.targets[d] || { amount: 0, orders: 0 };
-        const exp = (Number(e.petrol) || 0) + (Number(e.food) || 0);
-        const net = (Number(e.earning) || 0) - exp;
-        const km = Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
-
-        if (e.isOff) {
-          return `
-            <tr class="bg-slate-50/70 dark:bg-slate-800/40">
-              <td class="py-2 px-2 font-bold">${formatDateLabel(d)}</td>
-              <td colspan="5" class="py-2 px-2 text-slate-500 font-semibold">Chutti (Off Day)</td>
-              <td class="py-2 px-2 text-right space-x-2">
-                <button type="button" onclick="editEntry('${d}')" class="text-blue-600 font-bold text-xs">Edit</button>
-                <button type="button" onclick="deleteEntry('${d}')" class="text-red-500 font-bold text-xs">Del</button>
-              </td>
-            </tr>
-          `;
-        }
-
-        const ordDiff = (Number(e.orders) || 0) - (Number(t.orders) || 0);
-        let ordBadge = `<span class="font-bold">${e.orders}</span>`;
-        if (t.orders > 0) {
-          const diffTxt = ordDiff === 0 ? 'Exact' : ordDiff < 0 ? `${Math.abs(ordDiff)} kam` : `+${ordDiff} zyada`;
-          const cls = ordDiff <= 0 && e.earning >= t.amount ? 'text-emerald-600' : 'text-slate-500';
-          ordBadge += ` <span class="text-[11px] ${cls}">/ ${t.orders} (${diffTxt})</span>`;
-        }
-
-        const kmLine = km > 0
-          ? `<div class="text-[11px] font-bold text-purple-600">${km} km (₹${formatDec((Number(e.petrol) || 0) / km, 2)}/km tel)</div>`
-          : '';
-
-        return `
-          <tr>
-            <td class="py-2 px-2 font-bold">${formatDateLabel(d)}</td>
-            <td class="py-2 px-2 text-xs text-slate-600 dark:text-slate-300">
-              <div>6–12: <b>${formatINR(e.earn1)}</b> (${e.ord1 || 0})</div>
-              <div>12–5: <b>${formatINR(e.earn2)}</b> (${e.ord2 || 0})</div>
-            </td>
-            <td class="py-2 px-2 font-extrabold text-emerald-600">${formatINR(e.earning)}</td>
-            <td class="py-2 px-2">${ordBadge}${kmLine}</td>
-            <td class="py-2 px-2 text-rose-500 font-semibold">${formatINR(exp)}</td>
-            <td class="py-2 px-2 font-bold text-blue-600">${formatINR(net)}</td>
-            <td class="py-2 px-2 text-right space-x-2">
-              <button type="button" onclick="editEntry('${d}')" class="text-blue-600 hover:underline font-bold text-xs">Edit</button>
-              <button type="button" onclick="deleteEntry('${d}')" class="text-red-500 hover:underline font-bold text-xs">Del</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function renderReport() {
-      const keys = Object.keys(state.entries).filter(d => d.startsWith(currentMonth) && !state.entries[d].isOff).sort();
-      let workedTgtEarn = 0, workedActEarn = 0;
-      let workedTgtOrd = 0, workedActOrd = 0;
-      let split1Earn = 0, split1Ord = 0;
-      let split2Earn = 0, split2Ord = 0;
-      let totKm = 0, totPetrol = 0;
-
-      const tbody = document.getElementById('reportTableBody');
-
-      if (keys.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Report dekhne ke liye kam se kam 1 shift entry save karein.</td></tr>';
-      } else {
-        tbody.innerHTML = keys.map(d => {
-          const e = state.entries[d];
-          const t = state.targets[d] || { amount: 0, orders: 0 };
-          const km = Number(e.km) || computeDistance(e.odoStart, e.odoEnd);
-          const petrol = Number(e.petrol) || 0;
-
-          workedTgtEarn += Number(t.amount) || 0;
-          workedActEarn += Number(e.earning) || 0;
-          workedTgtOrd += Number(t.orders) || 0;
-          workedActOrd += Number(e.orders) || 0;
-          split1Earn += Number(e.earn1) || 0;
-          split1Ord += Number(e.ord1) || 0;
-          split2Earn += Number(e.earn2) || 0;
-          split2Ord += Number(e.ord2) || 0;
-          totKm += km;
-          totPetrol += petrol;
-
-          const meterTxt = (e.odoStart > 0 && e.odoEnd > 0)
-            ? `<div><b>${km} km</b></div><div class="text-[11px] text-slate-500 font-mono">${e.odoStart}→${e.odoEnd}</div>`
-            : (km > 0 ? `<b>${km} km</b>` : '-');
-          const petPerKmTxt = km > 0 ? `₹${formatDec(petrol / km, 2)}/km (${formatINR(petrol)})` : formatINR(petrol);
-          const earnPerKmTxt = km > 0 ? `₹${formatDec(e.earning / km, 1)}/km` : `₹${e.orders > 0 ? Math.round(e.earning / e.orders) : 0}/ord`;
-
-          let resultBadge = '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">Below Target</span>';
-          if (t.amount > 0 && e.earning >= t.amount) {
-            if (t.orders > 0 && e.orders < t.orders) {
-              resultBadge = '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">Kam Order Me Pura 🔥</span>';
-            } else {
-              resultBadge = '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-bold">Target Achieved ✅</span>';
-            }
-          }
-
-          return `
-            <tr>
-              <td class="py-2 px-2 font-bold">${formatDateLabel(d)}</td>
-              <td class="py-2 px-2">${formatINR(t.amount)} / <b>${t.orders || 0}</b></td>
-              <td class="py-2 px-2 text-emerald-600 font-bold">${formatINR(e.earning)} / ${e.orders}</td>
-              <td class="py-2 px-2">${meterTxt}</td>
-              <td class="py-2 px-2 text-xs font-semibold text-purple-600">${petPerKmTxt}</td>
-              <td class="py-2 px-2 text-xs font-bold">${earnPerKmTxt}</td>
-              <td class="py-2 px-2">${resultBadge}</td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('repEarnCompare').textContent = `${formatINR(workedActEarn)} / ${formatINR(workedTgtEarn)}`;
-      const eDiff = workedActEarn - workedTgtEarn;
-      document.getElementById('repEarnDiff').textContent = `Fark: ${eDiff >= 0 ? '+' : ''}${formatINR(eDiff)}`;
-
-      document.getElementById('repOrdCompare').textContent = `${workedActOrd} / ${workedTgtOrd} Orders`;
-      const oDiff = workedActOrd - workedTgtOrd;
-      document.getElementById('repOrdDiff').textContent =
-        workedTgtOrd > 0 ? `Fark: ${oDiff <= 0 ? `${Math.abs(oDiff)} Kam Orders` : `+${oDiff} Zyada Orders`}` : 'Target orders set karein';
-
-      const avgPetPerKm = totKm > 0 ? (totPetrol / totKm) : 0;
-      const kmPer100 = totPetrol > 0 ? (totKm / totPetrol) * 100 : 0;
-      document.getElementById('repPetrolPerKm').textContent = `₹${formatDec(avgPetPerKm, 2)} / km`;
-      document.getElementById('repKmPer100').textContent = `₹100 tel me: ${formatDec(kmPer100, 1)} km (${Math.round(totKm)} km)`;
-
-      document.getElementById('repSplitCompare').textContent = `${formatINR(split1Earn)} | ${formatINR(split2Earn)}`;
-      document.getElementById('repSplitOrd').textContent = `${split1Ord} ord (6–12) | ${split2Ord} ord (12–5)`;
-    }
-
-    function openWhatsAppWithText(text) {
-      let phone = (state.profile.phone || '').replace(/\D/g, '');
-      if (phone.length === 10) phone = '91' + phone;
-      const encoded = encodeURIComponent(text);
-      const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-      window.open(url, '_blank');
-    }
-
-    function shareWhatsAppTarget() {
-      const shiftDate = getActiveShiftDateStr();
-      const tgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
-      const ent = state.entries[shiftDate] || { earn1: 0, ord1: 0, earn2: 0, ord2: 0, earning: 0, orders: 0, km: 0, petrol: 0 };
-      const km = Number(ent.km) || computeDistance(ent.odoStart, ent.odoEnd);
-
-      const remAmt = Math.max(0, (Number(tgt.amount) || 0) - (Number(ent.earning) || 0));
-      const remOrd = Math.max(0, (Number(tgt.orders) || 0) - (Number(ent.orders) || 0));
-
-      const msg =
-`🛵 *${state.profile.name} - Shift Target Reminder*
-📅 Shift Date: ${formatDateLabel(shiftDate)}
-🎯 Total Target: ${formatINR(tgt.amount)} (${tgt.orders || 0} Orders)
-
-🌆 12:00 AM Se Pehle: ${formatINR(ent.earn1)} (${ent.ord1 || 0} ord)
-🌌 12:00 AM Ke Baad: ${formatINR(ent.earn2)} (${ent.ord2 || 0} ord)
-✅ Abhi Tak Hua: ${formatINR(ent.earning)} (${ent.orders || 0} Orders)
-⛽ Petrol & KM: ${formatINR(ent.petrol)} | ${km} km
-
-🔥 *Abhi Baki Hai: ${formatINR(remAmt)} (${remOrd} Orders)*`;
-
-      openWhatsAppWithText(msg);
-    }
-
-    function shareWhatsAppMonthlyReport() {
-      const msg =
-`📊 *${state.profile.name} - Monthly Report (${currentMonth})*
-🎯 Monthly Target: ${document.getElementById('kpiMonthTarget').textContent}
-💰 Total Earning: ${document.getElementById('kpiTotalEarn').textContent} (${document.getElementById('kpiTotalOrd').textContent})
-⛽ Bike Running: ${document.getElementById('kpiTotalKm').textContent} (${document.getElementById('kpiPetrolPerKm').textContent})
-💵 Net Bachat: ${document.getElementById('kpiNetBachat').textContent}
-🧾 Haath Me Baki COD: ${document.getElementById('kpiCodBaki').textContent}`;
-
-      openWhatsAppWithText(msg);
-    }
-
-    function checkMidnightAlert() {
-      const shiftDate = getActiveShiftDateStr();
-      const dismissed = sessionStorage.getItem('dismissed_alert_' + shiftDate);
-      if (dismissed) return;
-
-      const tgt = state.targets[shiftDate] || { amount: 0, orders: 0 };
-      const ent = state.entries[shiftDate] || { earning: 0, orders: 0 };
-      const remAmt = Math.max(0, (Number(tgt.amount) || 0) - (Number(ent.earning) || 0));
-      const remOrd = Math.max(0, (Number(tgt.orders) || 0) - (Number(ent.orders) || 0));
-
-      const banner = document.getElementById('midnightBanner');
-      if (tgt.amount > 0) {
-        document.getElementById('midnightBannerTitle').textContent =
-          `Shift Reminder (${formatDateLabel(shiftDate)}) — Target: ${formatINR(tgt.amount)} (${tgt.orders || 0} Orders)`;
-        document.getElementById('midnightBannerDesc').textContent =
-          remAmt > 0 ? `Subah 5:00 AM tak ${formatINR(remAmt)} (${remOrd} Orders) aur karna hai.` : 'Is shift ka target poora ho chuka hai!';
-        banner.classList.remove('hidden');
-      }
-    }
-
-    function dismissMidnightBanner() {
-      const shiftDate = getActiveShiftDateStr();
-      sessionStorage.setItem('dismissed_alert_' + shiftDate, '1');
-      document.getElementById('midnightBanner').classList.add('hidden');
-    }
-
-    function setupKeyboardFlows() {
-      document.getElementById('pinInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          tryUnlock();
-        }
-      });
-      document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
-
-      document.addEventListener('focusin', (e) => {
-        if (e.target && e.target.tagName === 'INPUT' && ['number', 'text', 'tel', 'password'].includes(e.target.type)) {
-          setTimeout(() => { try { e.target.select(); } catch (_) {} }, 0);
-        }
-      });
-
-      function bindSequentialEnter(selector, onFinalEnter) {
-        document.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter') return;
-          const active = document.activeElement;
-          if (!active || !active.matches(selector)) return;
-          e.preventDefault();
-          const list = Array.from(document.querySelectorAll(selector)).filter(el => !el.disabled && el.offsetParent !== null);
-          const idx = list.indexOf(active);
-          if (e.shiftKey) {
-            if (idx > 0) { list[idx - 1].focus(); }
-          } else {
-            if (idx >= 0 && idx < list.length - 1) {
-              list[idx + 1].focus();
-            } else if (onFinalEnter) {
-              onFinalEnter();
-            }
-          }
-        });
-      }
-
-      bindSequentialEnter('.entry-flow', saveDailyEntry);
-      bindSequentialEnter('.tgt-flow', () => showToast('Targets Saved'));
-      bindSequentialEnter('.qf-flow', () => quickFillTargets('all'));
-      bindSequentialEnter('.cod-flow', saveCodEntry);
-      bindSequentialEnter('.prof-input', saveProfile);
-      bindSequentialEnter('.pass-input', changePassword);
-    }
-
     function renderAll() {
-      updateNightShiftUI();
-      updateKPIs();
-      renderEntriesTable();
-      renderTargetsTable();
-      renderCodTable();
-      renderReport();
+      // Header & Calendar
+      document.getElementById("activeDatePicker").value = state.activeDateIso;
+      document.getElementById("activeShiftLabel").textContent = formatIsoToLabel(state.activeDateIso);
+
+      const initials = (state.profile.name || "AK").split(" ").filter(Boolean).map(w => w[0]).join("").toUpperCase().slice(0, 2);
+      document.getElementById("profileAvatar").textContent = initials;
+      document.getElementById("headerTitle").textContent = state.profile.name;
+      const subParts = [state.profile.role, state.profile.city, state.profile.phone, state.profile.riderId].filter(Boolean);
+      document.getElementById("headerSubtitle").textContent = subParts.join(" • ");
+
+      // Monthly Totals from 31 daily targets
+      const targetValues = Object.values(state.targets);
+      const mTargetAmt = targetValues.reduce((a, t) => a + Number(t.amount || 0), 0);
+      const mTargetOrd = targetValues.reduce((a, t) => a + Number(t.orders || 0), 0);
+
+      const sortedEntryDates = Object.keys(state.entries).sort();
+      let totalEarned = 0, totalOrders = 0, totalKm = 0, totalPetrol = 0, totalFood = 0;
+      let workedTargetAmt = 0, workedTargetOrd = 0;
+
+      sortedEntryDates.forEach(d => {
+        const e = state.entries[d];
+        totalEarned += getFilteredEarning(e);
+        totalOrders += Number(e.orders || 0);
+        totalKm += Number(e.km || 0);
+        totalPetrol += Number(e.petrol || 0);
+        totalFood += Number(e.food || 0);
+        const dt = state.targets[d] || { amount: 1425, orders: 27 };
+        workedTargetAmt += Number(dt.amount || 0);
+        workedTargetOrd += Number(dt.orders || 0);
+      });
+
+      const mBaki = Math.max(0, mTargetAmt - totalEarned);
+      const mOrdBaki = Math.max(0, mTargetOrd - totalOrders);
+      const mPct = Math.min(100, Math.round((totalEarned / (mTargetAmt || 1)) * 100));
+      const totalExpense = totalPetrol + totalFood;
+      const netBachat = totalEarned - totalExpense;
+
+      const perKmCost = totalKm > 0 ? (totalPetrol / totalKm).toFixed(2) : "0.00";
+      const kmPer100 = totalPetrol > 0 ? ((totalKm / totalPetrol) * 100).toFixed(1) : "0.0";
+
+      const codAayaTotal = state.cod.reduce((a, c) => a + Number(c.aaya || 0), 0);
+      const codBharaTotal = state.cod.reduce((a, c) => a + Number(c.bhara || 0), 0);
+      const codPending = Math.max(0, codAayaTotal - codBharaTotal);
+
+      document.getElementById("mTargetVal").textContent = fmtINRRound(mTargetAmt);
+      document.getElementById("mTargetSub").textContent = `${mTargetOrd} Orders`;
+      document.getElementById("mEarningVal").textContent = fmtINR(totalEarned);
+      document.getElementById("mEarningSub").textContent = `${totalOrders} Orders`;
+      document.getElementById("mBakiVal").textContent = fmtINRRound(mBaki);
+      document.getElementById("mBakiSub").textContent = `${mOrdBaki} Orders`;
+      document.getElementById("mBakiPctBadge").textContent = `${mPct}%`;
+      document.getElementById("netBachatVal").textContent = fmtINR(netBachat);
+      document.getElementById("netBachatSub").textContent = `Petrol+Khana: ${fmtINRRound(totalExpense)}`;
+      document.getElementById("petrolKmVal").textContent = `${totalKm} km`;
+      document.getElementById("petrolKmSub").textContent = `₹${perKmCost}/km • ${kmPer100} km/₹100`;
+      document.getElementById("codBakiVal").textContent = fmtINRRound(codPending);
+      document.getElementById("codSubSub").textContent = `Settled: ${fmtINRRound(codBharaTotal)}`;
+
+      // Per-Day Target Card
+      const dayT = state.targets[state.activeDateIso] || { amount: 1425, orders: 27 };
+      const dayE = state.entries[state.activeDateIso] || { base: 0, incentive: 0, tip: 0, orders: 0 };
+      const dayDone = getFilteredEarning(dayE);
+      const dayOrd = Number(dayE.orders || 0);
+      const dayBaki = Math.max(0, dayT.amount - dayDone);
+      const dayOrdBaki = Math.max(0, dayT.orders - dayOrd);
+      const dayPct = Math.min(100, Math.round((dayDone / (dayT.amount || 1)) * 100));
+
+      document.getElementById("dayCardTitle").textContent = `🎯 Per-Day Target (${formatIsoToLabel(state.activeDateIso)})`;
+      document.getElementById("dayDoneAmt").textContent = fmtINR(dayDone);
+      document.getElementById("dayTargetAmt").textContent = fmtINRRound(dayT.amount);
+      document.getElementById("dayOrdBadge").textContent = `(${dayOrd} / ${dayT.orders} Ord)`;
+      document.getElementById("dayPctPill").textContent = `${dayPct}%`;
+      document.getElementById("dayBar").style.width = `${dayPct}%`;
+      document.getElementById("dayBakiText").textContent = `Baki: ${fmtINRRound(dayBaki)} • ${dayOrdBaki} Ord`;
+      document.getElementById("daySplitLine").textContent = `Base: ${fmtINR(dayE.base || 0)} | Incentive: ${fmtINR(dayE.incentive || 0)} | Tip (Zomato A/C): ${fmtINR(dayE.tip || 0)}`;
+
+      // Weekly Target Card (Mon-Sun)
+      const weekDates = getMonToSunRange(state.activeDateIso);
+      let weekTargetAmt = 0, weekTargetOrd = 0, weekDone = 0, weekOrd = 0, weekBase = 0, weekInc = 0, weekTip = 0;
+      weekDates.forEach(d => {
+        if (state.targets[d]) {
+          weekTargetAmt += Number(state.targets[d].amount || 0);
+          weekTargetOrd += Number(state.targets[d].orders || 0);
+        }
+        if (state.entries[d]) {
+          weekDone += getFilteredEarning(state.entries[d]);
+          weekOrd += Number(state.entries[d].orders || 0);
+          weekBase += Number(state.entries[d].base || 0);
+          weekInc += Number(state.entries[d].incentive || 0);
+          weekTip += Number(state.entries[d].tip || 0);
+        }
+      });
+      const weekBaki = Math.max(0, weekTargetAmt - weekDone);
+      const weekOrdBaki = Math.max(0, weekTargetOrd - weekOrd);
+      const weekPct = Math.min(100, Math.round((weekDone / (weekTargetAmt || 1)) * 100));
+      const wStartLbl = weekDates[0].slice(8, 10) + "/" + weekDates[0].slice(5, 7);
+      const wEndLbl = weekDates[6].slice(8, 10) + "/" + weekDates[6].slice(5, 7);
+
+      document.getElementById("weekCardTitle").textContent = `📅 Weekly Target (${wStartLbl} – ${wEndLbl})`;
+      document.getElementById("weekDoneAmt").textContent = fmtINR(weekDone);
+      document.getElementById("weekTargetAmt").textContent = fmtINRRound(weekTargetAmt);
+      document.getElementById("weekOrdBadge").textContent = `(${weekOrd} / ${weekTargetOrd} Ord)`;
+      document.getElementById("weekPctPill").textContent = `${weekPct}%`;
+      document.getElementById("weekBar").style.width = `${weekPct}%`;
+      document.getElementById("weekBakiText").textContent = `Baki: ${fmtINRRound(weekBaki)} • ${weekOrdBaki} Ord`;
+      document.getElementById("weekSplitLine").textContent = `Base: ${fmtINR(weekBase)} | Incentive: ${fmtINR(weekInc)} | Tip (Zomato A/C): ${fmtINR(weekTip)}`;
+
+      // Summary Pills
+      const diffAmt = totalEarned - workedTargetAmt;
+      const diffOrd = totalOrders - workedTargetOrd;
+      document.getElementById("pillWorkedDays").textContent = `Worked Days: ${fmtINR(totalEarned)} / ${fmtINRRound(workedTargetAmt)} (${diffAmt >= 0 ? "+" : ""}${fmtINRRound(diffAmt)})`;
+      document.getElementById("pillOrdersComp").textContent = `Orders: ${totalOrders} / ${workedTargetOrd} (${diffOrd >= 0 ? "+" + diffOrd : diffOrd})`;
+      document.getElementById("pillExpenseTotal").textContent = `Petrol: ${fmtINRRound(totalPetrol)} • Khana: ${fmtINRRound(totalFood)}`;
+
+      // Order & Target Report Panel
+      document.getElementById("reportContent").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-slate-400 text-xs">Per-Day (${formatIsoToLabel(state.activeDateIso)})</div>
+          <div class="text-white font-bold mt-1">${fmtINR(dayDone)} / ${fmtINRRound(dayT.amount)} (${dayOrd}/${dayT.orders} Ord)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-slate-400 text-xs">Weekly (${wStartLbl} – ${wEndLbl})</div>
+          <div class="text-white font-bold mt-1">${fmtINR(weekDone)} / ${fmtINRRound(weekTargetAmt)} (${weekOrd}/${weekTargetOrd} Ord)</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+          <div class="text-slate-400 text-xs">Monthly Total</div>
+          <div class="text-emerald-300 font-bold mt-1">${fmtINR(totalEarned)} / ${fmtINRRound(mTargetAmt)} (${totalOrders}/${mTargetOrd} Ord)</div>
+        </div>
+      `;
+
+      // COD Ledger Table
+      const codBody = document.getElementById("codLedgerBody");
+      codBody.innerHTML = "";
+      state.cod.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-2 px-3 text-white font-semibold">${formatIsoToLabel(row.date)}</td>
+          <td class="py-2 px-3 text-amber-300 font-bold">${fmtINRRound(row.aaya)}</td>
+          <td class="py-2 px-3 text-emerald-300 font-bold">${fmtINRRound(row.bhara)}</td>
+          <td class="py-2 px-3 text-slate-300">${row.note || "-"}</td>
+          <td class="py-2 px-3 text-right">
+            <button type="button" onclick="deleteCodRow(${row.id})" class="text-rose-300 hover:text-rose-200 font-semibold cursor-pointer">Delete</button>
+          </td>
+        `;
+        codBody.appendChild(tr);
+      });
+
+      // Din-wise Comparison Table
+      const tbody = document.getElementById("historyBody");
+      tbody.innerHTML = "";
+      sortedEntryDates.forEach(d => {
+        const entry = state.entries[d];
+        const t = state.targets[d] || { amount: 1425, orders: 27 };
+        const act = getFilteredEarning(entry);
+        const achieved = t.amount > 0 && act >= t.amount;
+        const meterText = (entry.odoStart !== "" && entry.odoEnd !== "" && Number(entry.odoEnd) > 0)
+          ? `${Number(entry.odoStart).toLocaleString("en-IN")} → ${Number(entry.odoEnd).toLocaleString("en-IN")} (${entry.km || 0} km)`
+          : `${entry.km || 0} km`;
+
+        const tr = document.createElement("tr");
+        tr.className = d === state.activeDateIso ? "bg-emerald-500/5 hover:bg-slate-800/50 transition" : "hover:bg-slate-800/40 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 font-bold text-white whitespace-nowrap">${formatIsoToLabel(d)}</td>
+          <td class="py-3 px-3.5 text-slate-300 whitespace-nowrap">${fmtINRRound(t.amount)} / ${t.orders}</td>
+          <td class="py-3 px-3.5 text-slate-300 whitespace-nowrap">
+            <span class="text-white font-semibold">${fmtINR(entry.base)}</span>
+            <span class="text-emerald-400"> + ${fmtINR(entry.incentive)}</span>
+            <span class="text-amber-300"> + ${fmtINR(entry.tip)}</span>
+          </td>
+          <td class="py-3 px-3.5 font-extrabold text-emerald-300 whitespace-nowrap">${fmtINR(act)} / ${entry.orders} ord</td>
+          <td class="py-3 px-3.5 text-violet-300 font-medium whitespace-nowrap">${meterText}</td>
+          <td class="py-3 px-3.5 text-slate-300 whitespace-nowrap">${fmtINRRound(entry.petrol)} + ${fmtINRRound(entry.food)}</td>
+          <td class="py-3 px-3.5 whitespace-nowrap">
+            ${achieved
+              ? `<span class="text-emerald-400 font-bold">Achieved ✅</span>`
+              : `<span class="text-amber-300 font-bold">Baki ${fmtINRRound(Math.max(0, t.amount - act))}</span>`}
+          </td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1.5">
+            <button type="button" onclick="editEntryRow('${d}')" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 font-semibold cursor-pointer">
+              Edit
+            </button>
+            <button type="button" onclick="deleteEntryRow('${d}')" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 font-semibold cursor-pointer">
+              Delete
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
-    function initAfterUnlock() {
-      applyBranding();
-      const shiftDate = getActiveShiftDateStr();
-      currentMonth = shiftDate.slice(0, 7);
-      document.getElementById('monthPicker').value = currentMonth;
-      document.getElementById('entryDate').value = shiftDate;
-      document.getElementById('codDate').value = shiftDate;
-      loadEntryForDate();
-      renderAll();
-      checkMidnightAlert();
-      setTimeout(() => document.getElementById('earnPart1').focus(), 80);
-    }
-
-    // BOOT
-    loadState();
-    applyBranding();
-    setupKeyboardFlows();
-    setTimeout(() => document.getElementById('pinInput').focus(), 50);
+    populateEntryFormForDate(state.activeDateIso);
+    loadTargetInputsForDate(state.activeDateIso);
+    document.getElementById("cfgCodDate").value = state.activeDateIso;
+    renderAll();
   </script>
 </body>
 </html>
